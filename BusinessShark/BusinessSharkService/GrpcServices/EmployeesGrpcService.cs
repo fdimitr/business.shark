@@ -1,9 +1,11 @@
 ﻿using BusinessSharkService.Handlers;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
+using Microsoft.AspNetCore.Authorization;
 
 namespace BusinessSharkService.GrpcServices
 {
+    [Authorize]
     public class EmployeesGrpcService(
         ILogger<EmployeesGrpcService> logger, EmployeesHandler employeesHandler) : EmployeesService.EmployeesServiceBase
     {
@@ -22,7 +24,7 @@ namespace BusinessSharkService.GrpcServices
                     SkillLevel = e.SkillLevel,
                     Salary = e.SalaryPerEmployee
                 }));
-                response.UpdatedAt = Timestamp.FromDateTime(DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Utc));
+                response.UpdatedAt = Timestamp.FromDateTime(employees.Max(e=>e.UpdatedAt));
             }
 
             return response;

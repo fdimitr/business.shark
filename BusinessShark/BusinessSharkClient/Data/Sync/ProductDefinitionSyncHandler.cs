@@ -69,10 +69,6 @@ namespace BusinessSharkClient.Data.Sync
                 }).ToList();
 
                 await repoProd.UpsertRangeAsync(upserts, token);
-
-                var upsertsComponents = upserts.SelectMany(u => u.ComponentUnits).ToList();
-                await repoComp.UpsertRangeAsync(upsertsComponents, token);  
-
                 await SetLastSyncAsync(pull.UpdatedAt.ToDateTime());
                 return true;
             }

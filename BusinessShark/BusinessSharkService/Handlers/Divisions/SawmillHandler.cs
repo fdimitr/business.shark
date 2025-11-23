@@ -138,6 +138,7 @@ namespace BusinessSharkService.Handlers.Divisions
                         item.Quality = newQuality;
                         // Add all produced quantities from input warehouse to output warehouse
                         item.Quantity += sawmill.WarehouseProductInput.Sum(i => i.Quantity);
+                        item.UpdatedAt = DateTime.UtcNow;
                     }
                     else
                     {
@@ -149,7 +150,8 @@ namespace BusinessSharkService.Handlers.Divisions
                             WarehouseId = sawmill.OutputWarehouse!.WarehouseId,
                             ProductDefinitionId = sawmill.ProductDefinitionId,
                             Quality = averageQuality,
-                            Quantity = totalQuantity
+                            Quantity = totalQuantity,
+                            UpdatedAt = DateTime.UtcNow
                         });
                     }
                 }

@@ -1,6 +1,7 @@
 using System.Windows.Input;
 using BusinessSharkClient.Logic;
 using BusinessSharkClient.Logic.Models;
+using BusinessSharkShared;
 
 namespace BusinessSharkClient.Pages;
 
@@ -13,13 +14,15 @@ public partial class DivisionWarehousePage : ContentPage
     private readonly int _divisionId;
     private readonly DivisionWarehouseProvider _divisionWarehouseProvider;
     private readonly GlobalDataProvider _globalDataProvider;
+    private readonly WarehouseType _warehouseType;
 
 
-    public DivisionWarehousePage(DivisionWarehouseProvider divisionWarehouseProvider, GlobalDataProvider globalDataProvider, int divisionId)
+    public DivisionWarehousePage(DivisionWarehouseProvider divisionWarehouseProvider, GlobalDataProvider globalDataProvider, int divisionId, WarehouseType warehouseType)
 	{
         _divisionId = divisionId;
         _divisionWarehouseProvider = divisionWarehouseProvider;
         _globalDataProvider = globalDataProvider;
+        _warehouseType = warehouseType;
 
         InitializeComponent();
         Loaded += OnLoadingView;
@@ -56,7 +59,7 @@ public partial class DivisionWarehousePage : ContentPage
     {
         try
         {
-            var warehouse = await _divisionWarehouseProvider.GetDivisionWarehouseAsync(_divisionId);
+            var warehouse = await _divisionWarehouseProvider.GetDivisionWarehouseAsync(_divisionId, _warehouseType);
             DivisionWarehouse.DivisionWarehouseId = warehouse.DivisionWarehouseId;
             DivisionWarehouse.DivisionId = warehouse.DivisionId;
             DivisionWarehouse.WarehouseCapacity = warehouse.WarehouseCapacity;

@@ -2,7 +2,7 @@
 {
     public static class DbInitializer
     {
-        private const bool DEV_RESET_DB = true;
+        private const bool DEV_RESET_DB = false;
 
         public static void Initialize(AppDbContext db)
         {

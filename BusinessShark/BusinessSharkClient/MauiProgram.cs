@@ -110,7 +110,7 @@ namespace BusinessSharkClient
             builder.Services.AddScoped(services =>
             {
                 var invoker = services.GetRequiredService<CallInvoker>();
-                return new BusinessSharkService.SawmillService.SawmillServiceClient(invoker);
+                return new BusinessSharkService.DivisionService.DivisionServiceClient(invoker);
             });
 
             builder.Services.AddScoped(services =>
@@ -162,12 +162,15 @@ namespace BusinessSharkClient
             // Sync Handlers
             builder.Services.AddScoped<ISyncHandler, ProductDefinitionSyncHandler>();
             builder.Services.AddScoped<ISyncHandler, ProductCategorySyncHandler>();
-            builder.Services.AddScoped<ISyncHandler, SawmillSyncHandler>();
+            builder.Services.AddScoped<ISyncHandler, DivisionSyncHandler>();
             builder.Services.AddScoped<ISyncHandler, CitySyncHandler>();
             builder.Services.AddScoped<ISyncHandler, CountrySyncHandler>();
             builder.Services.AddScoped<ISyncHandler, ToolsSyncHandler>();
             builder.Services.AddScoped<ISyncHandler, EmployeesSyncHandler>();
             builder.Services.AddScoped<ISyncHandler, DivisionTransactionSyncHandler>();
+            builder.Services.AddScoped<ISyncHandler, WarehouseSyncHandler>();
+
+            builder.Services.AddScoped<WarehouseSyncHandler>();
             builder.Services.AddScoped<SyncEngine>();
 
             // Providers

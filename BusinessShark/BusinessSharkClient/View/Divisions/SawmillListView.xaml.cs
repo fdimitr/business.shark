@@ -64,7 +64,7 @@ public partial class SawmillListView : ContentView, INotifyPropertyChanged
     {
         try
         {
-            GroupedSawmills = await _sawmillProvider.LoadList(int.Parse(await SecureStorage.Default.GetAsync("company_id") ?? "0"));
+            GroupedSawmills = await _sawmillProvider.LoadList();
         }
         catch (Exception ex)
         {

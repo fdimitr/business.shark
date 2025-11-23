@@ -42,6 +42,8 @@ namespace BusinessSharkService.DataAccess.Models.Items
         [Comment("Current quantity of the product in production")]
         public int ProcessingQuantity { get; set; }
 
+        public DateTime UpdatedAt { get; set; }
+
         public void ResetProcessing()
         {
             ProcessingQuality = 0;

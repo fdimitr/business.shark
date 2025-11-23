@@ -288,6 +288,7 @@ namespace BusinessSharkService.DataAccess
                 }
                 foreach (var warehouse in warehouses)
                 {
+                    warehouse.UpdatedAt = DateTime.UtcNow;
                     modelBuilder.Entity<Warehouse>().HasData(warehouse);
                 }
                 foreach (var tool in tools)

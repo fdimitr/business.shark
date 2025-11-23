@@ -1,9 +1,10 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using BusinessSharkClient.Data.Entities.Interfaces;
+using BusinessSharkShared;
 
 namespace BusinessSharkClient.Data.Entities
 {
-    public class SawmillEntity : IEntity
+    public class DivisionEntity : IEntity
     {
         [Key]
         public int Id { get; set; }
@@ -11,6 +12,7 @@ namespace BusinessSharkClient.Data.Entities
         public bool IsDeleted { get; set; }
 
         public int CompanyId { get; set; }
+        public DivisionType DivisionType { get; set; }
 
         [Required]
         [StringLength(2)]

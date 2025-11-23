@@ -4,18 +4,15 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BusinessSharkService.Handlers.Divisions
 {
-    public class WarehouseHandler
+    public class WarehouseHandler(DataContext dbContext)
     {
-        private readonly DataContext _dbContext;
-
-        public WarehouseHandler(DataContext dbContext)
+        public async Task<List<Warehouse>> LoadAsync(int companyId, DateTime timestamp)
         {
-            _dbContext = dbContext;
-        }
-
-        public async Task<Warehouse?> GetByDivisionAsync(int divisionId, int type)
-        {
-            return await _dbContext.Warehouses.AsNoTracking().FirstOrDefaultAsync(c => c.DivisionId == divisionId && c.Type == type);
+            var query = from warehouse in dbContext.Warehouses
+                        join division in dbContext.Divisions on warehouse.DivisionId equals division.DivisionId
+                        where division.CompanyId == companyId && warehouse.UpdatedAt > timestamp
+                        select warehouse;
+            return await query.AsNoTracking().ToListAsync();
         }
     }
 }

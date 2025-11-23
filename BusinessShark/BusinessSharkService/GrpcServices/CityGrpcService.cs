@@ -1,9 +1,11 @@
 ﻿using BusinessSharkService.Handlers.Location;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
+using Microsoft.AspNetCore.Authorization;
 
 namespace BusinessSharkService.GrpcServices
 {
+    [Authorize]
     public class CityGrpcService(
         ILogger<CityGrpcService> logger, CityHandler cityHandler) : CityService.CityServiceBase
     {

@@ -1,51 +1,62 @@
-﻿using System.Net.WebSockets;
-using BusinessSharkService.DataAccess.Models.Items;
-using BusinessSharkService.Handlers;
+﻿using BusinessSharkService.Handlers;
 using BusinessSharkService.Handlers.Divisions;
-using BusinessSharkService.Handlers.Finance;
-using Google.Protobuf.Collections;
+using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
+using Microsoft.AspNetCore.Authorization;
 
 namespace BusinessSharkService.GrpcServices
 {
-    public class DivisionWarehouseGrpcService : DivisionWarehouseService.DivisionWarehouseServiceBase
+    [Authorize]
+    public class DivisionWarehouseGrpcService(
+        ILogger<DivisionWarehouseGrpcService> logger,
+        WarehouseHandler warehouseHandler,
+        WarehouseProductsHandler warehouseProductsHandler) : DivisionWarehouseService.DivisionWarehouseServiceBase
     {
-        private readonly ILogger<DivisionWarehouseGrpcService> _logger;
-        private readonly WarehouseHandler _warehouseHandler;
-        private readonly WarehouseProductsHandler _warehouseProductsHandler;
+        private readonly ILogger<DivisionWarehouseGrpcService> _logger = logger;
 
-        public DivisionWarehouseGrpcService(ILogger<DivisionWarehouseGrpcService> logger, WarehouseHandler warehouseHandler, WarehouseProductsHandler warehouseProductsHandler)
-        {
-            _logger = logger;
-            _warehouseHandler = warehouseHandler;
-            _warehouseProductsHandler = warehouseProductsHandler;
-        }
-
-        public override async Task<DivisionWarehouseResponse> Load(DivisionWarehouseRequest request, ServerCallContext context)
+        public override async Task<DivisionWarehouseResponse> Sync(DivisionWarehouseRequest request, ServerCallContext context)
         {
             var result = new DivisionWarehouseResponse();
-            var warehouse = await _warehouseHandler.GetByDivisionAsync(request.DivisionId, request.WarehouseType);
-            if (warehouse == null) return result;
-
-            result.DivisionWarehouseId = warehouse.WarehouseId;
-            result.WarehouseCapacity = warehouse.VolumeCapacity;
-
-            var products = await _warehouseProductsHandler.GetByWarehouseAsync(warehouse.WarehouseId);
-            foreach (var p in products)
+            var warehouses = await warehouseHandler.LoadAsync(request.CompanyId, request.Timestamp.ToDateTime());
+            if (warehouses.Any())
             {
-                result.Products!.Add(new DivisionWarehouseProductsGrpc()
+                foreach (var warehouse in warehouses)
                 {
-                    WarehouseProductId = p.WarehouseProductId,
-                    ProductDefinitionId = p.ProductDefinitionId,
-                    Quantity = p.Quantity,
-                    Quality = p.Quality,
-                    CostPrice = p.CostPrice,
-                    SalesPrice = p.SalesPrice,
-                    SalesLimit = p.SalesLimit,
-                    AvailableForSale = p.AvailableForSale
-                });
-            }
+                    var grpcWarehouse = new DivisionWarehouseGrpc
+                    {
+                        DivisionWarehouseId = warehouse.WarehouseId,
+                        WarehouseCapacity = warehouse.VolumeCapacity,
+                        DivisionId = warehouse.DivisionId,
+                        WarehouseType = warehouse.Type
+                    };
 
+                    var products = await warehouseProductsHandler.GetByWarehouseAsync(warehouse.WarehouseId);
+                    if (products.Any())
+                    {
+                        foreach (var p in products)
+                        {
+                            grpcWarehouse.Products.Add(new DivisionWarehouseProductsGrpc
+                            {
+                                WarehouseProductId = p.WarehouseProductId,
+                                ProductDefinitionId = p.ProductDefinitionId,
+                                Quantity = p.Quantity,
+                                Quality = p.Quality,
+                                CostPrice = p.CostPrice,
+                                SalesPrice = p.SalesPrice,
+                                SalesLimit = p.SalesLimit,
+                                AvailableForSale = p.AvailableForSale
+                            });
+                        }
+
+                        var maxUpdatedAt = products.Max(p => p.UpdatedAt);
+                        grpcWarehouse.UpdatedAt = Timestamp.FromDateTime(maxUpdatedAt);
+                    }
+
+                    result.DivisionWarehouses.Add(grpcWarehouse);
+                }
+
+                result.UpdatedAt = Timestamp.FromDateTime(warehouses.Max(dw=>dw.UpdatedAt));
+            }
 
             return result;
         }
@@ -65,7 +76,7 @@ namespace BusinessSharkService.GrpcServices
             // Update warehouse products
             foreach (var product in request.Products)
             {
-                var updateResult = await _warehouseProductsHandler.UpdateProductAsync(
+                var updateResult = await warehouseProductsHandler.UpdateProductAsync(
                     product.WarehouseProductId, product.SalesLimit, product.SalesPrice, product.AvailableForSale);
                 if (!updateResult)
                 {

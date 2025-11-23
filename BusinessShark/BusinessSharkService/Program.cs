@@ -125,7 +125,7 @@ app.MapGrpcService<CountryGrpcService>().EnableGrpcWeb();
 app.MapGrpcService<DivisionSizeGrpcService>().EnableGrpcWeb();
 app.MapGrpcService<DivisionWarehouseGrpcService>().EnableGrpcWeb();
 app.MapGrpcService<DivisionTransactionGrpcService>().EnableGrpcWeb();
-app.MapGrpcService<SawmillGrpcService>().EnableGrpcWeb();
+app.MapGrpcService<DivisionGrpcService>().EnableGrpcWeb();
 app.MapGrpcService<CompanyGrpService>().EnableGrpcWeb();
 app.MapGrpcService<SummaryGrpcService>().EnableGrpcWeb();
 app.MapGrpcService<ProductCategoryGrpService>().EnableGrpcWeb();

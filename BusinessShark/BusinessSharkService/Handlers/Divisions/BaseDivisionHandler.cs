@@ -85,6 +85,7 @@ namespace BusinessSharkService.Handlers.Divisions
 
                         item.Quantity += item.ProcessingQuantity;
                         item.Quality = newQuality;
+                        item.UpdatedAt = DateTime.UtcNow;
 
                         item.ResetProcessing();
                     }

@@ -8,17 +8,17 @@ using Microsoft.Extensions.Logging;
 
 namespace BusinessSharkClient.Data.Sync
 {
-    public class SawmillSyncHandler(ILocalRepository<SawmillEntity> repo,
+    public class DivisionSyncHandler(ILocalRepository<DivisionEntity> repo,
         DataStateRepository repoDataState,
-        SawmillService.SawmillServiceClient remote,
-        ILogger<SawmillSyncHandler> logger) : BaseSyncHandler(repoDataState), ISyncHandler<SawmillEntity>
+        DivisionService.DivisionServiceClient remote,
+        ILogger<DivisionSyncHandler> logger) : BaseSyncHandler(repoDataState), ISyncHandler<DivisionEntity>
     {
-        public override string EntityName => "Sawmills";
+        public override string EntityName => "Divisions";
         public SyncPriority Priority => SyncPriority.High;
 
         public Task<bool> PushAsync(CancellationToken token = default)
         {
-            // Sawmills is not pushed from client to server
+            // Divisions is not pushed from client to server
             return Task.FromResult(true);
         }
 
@@ -27,7 +27,7 @@ namespace BusinessSharkClient.Data.Sync
             // Get lastSync from DataState
             var lastSync = await GetLastSyncAsync();
 
-            var pull = await remote.SyncAsync(new SawmillSyncRequest
+            var pull = await remote.SyncAsync(new DivisionSyncRequest
             {
                 CompanyId = companyId,
                 Timestamp = lastSync != null
@@ -35,11 +35,11 @@ namespace BusinessSharkClient.Data.Sync
                     : Timestamp.FromDateTime(DateTime.MinValue.ToUniversalTime())
             });
 
-            if (!pull.Sawmills.Any()) return false;
+            if (!pull.Divisions.Any()) return false;
 
             try
             {
-                var upserts = pull.Sawmills.Select(s => new SawmillEntity
+                var upserts = pull.Divisions.Select(s => new DivisionEntity
                 {
                     Id = s.DivisionId,
                     Name = s.Name,

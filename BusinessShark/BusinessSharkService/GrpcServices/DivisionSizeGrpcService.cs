@@ -1,21 +1,18 @@
 ﻿using BusinessSharkService.Handlers;
+using Microsoft.AspNetCore.Authorization;
 
 namespace BusinessSharkService.GrpcServices
 {
-    public class DivisionSizeGrpcService : DivisionSizeService.DivisionSizeServiceBase
+    [Authorize]
+    public class DivisionSizeGrpcService(
+        ILogger<DivisionSizeGrpcService> logger,
+        DivisionSizeHandler divisionSizeHandler) : DivisionSizeService.DivisionSizeServiceBase
     {
-        private readonly ILogger<DivisionSizeGrpcService> _logger;
-        private readonly DivisionSizeHandler _divisionSizeHandler;
-
-        public DivisionSizeGrpcService(ILogger<DivisionSizeGrpcService> logger, DivisionSizeHandler divisionSizeHandler)
-        {
-            _logger = logger;
-            _divisionSizeHandler = divisionSizeHandler;
-        }
+        private readonly ILogger<DivisionSizeGrpcService> _logger = logger;
 
         public override async Task<DivisionSizeResponse> Load(DivisionSizeRequest request, Grpc.Core.ServerCallContext context)
         {
-            var divisionSizes = await _divisionSizeHandler.GetDivisionSizesAsync(request.DivisionTypeId);
+            var divisionSizes = await divisionSizeHandler.GetDivisionSizesAsync(request.DivisionTypeId);
             var result = new DivisionSizeResponse();
             result.Sizes.AddRange(divisionSizes.ConvertAll(ds => new DivisionSizeGrpc
             {

@@ -2,6 +2,7 @@ using BusinessSharkClient.Logic;
 using BusinessSharkClient.Logic.ViewModels;
 using BusinessSharkClient.Pages.Finance;
 using System.Windows.Input;
+using BusinessSharkShared;
 
 namespace BusinessSharkClient.Pages;
 
@@ -48,7 +49,7 @@ public partial class SawmillDetailPage : ContentPage
 
     private void OnOpenDivisionWarehouse(object obj)
     {
-        Navigation.PushAsync(new DivisionWarehousePage(_warehouseProvider, _globalDataProvider, _divisionId));
+        Navigation.PushAsync(new DivisionWarehousePage(_warehouseProvider, _globalDataProvider, _divisionId, WarehouseType.Output));
     }
 
     private void OnOpenFinancialStatistics(object obj)

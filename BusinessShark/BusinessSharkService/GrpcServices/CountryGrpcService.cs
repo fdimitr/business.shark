@@ -1,8 +1,10 @@
 ﻿using BusinessSharkService.Handlers.Location;
 using Grpc.Core;
+using Microsoft.AspNetCore.Authorization;
 
 namespace BusinessSharkService.GrpcServices
 {
+    [Authorize]
     public class CountryGrpcService(
         ILogger<CountryGrpcService> logger, CountryHandler countryHandler) : CountryService.CountryServiceBase
     {

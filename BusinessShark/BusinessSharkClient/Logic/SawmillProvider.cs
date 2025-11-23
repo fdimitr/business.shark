@@ -2,16 +2,18 @@
 using BusinessSharkClient.Data.Entities;
 using BusinessSharkClient.Data.Repositories.Interfaces;
 using BusinessSharkClient.Logic.Models;
+using BusinessSharkShared;
+using Microsoft.EntityFrameworkCore;
 
 namespace BusinessSharkClient.Logic
 {
     public class SawmillProvider(
-        ILocalRepository<SawmillEntity> repo,
+        ILocalRepository<DivisionEntity> repo,
         GlobalDataProvider globalDataProvider)
     {
-        public async Task<ObservableCollection<SawmillListGroup>> LoadList(int companyId)
+        public async Task<ObservableCollection<SawmillListGroup>> LoadList()
         {
-            var response = await repo.GetAllAsync();
+            var response = await repo.Query().Where(d=>d.DivisionType == DivisionType.Sawmill).ToListAsync();
             if (!response.Any())
                 return new ObservableCollection<SawmillListGroup>();
 
@@ -48,7 +50,7 @@ namespace BusinessSharkClient.Logic
 
         }
 
-        public async Task<SawmillEntity> LoadDetail(int divisionId)
+        public async Task<DivisionEntity> LoadDetail(int divisionId)
         {
             var response = await repo.GetByIdAsync(divisionId);
             if (response == null) throw new Exception($"Sawmill wasn't found by id = {divisionId}");

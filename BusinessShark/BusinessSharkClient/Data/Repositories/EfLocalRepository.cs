@@ -48,6 +48,7 @@ namespace BusinessSharkClient.Data.Repositories
         {
             int countInsert = 0;
             int countUpdated = 0;
+            int processed = 0;
             await DbWriteExtensions.WriteAsync(async () =>
             {
                 await using var db = await dbFactory.CreateDbContextAsync(token);
@@ -67,10 +68,10 @@ namespace BusinessSharkClient.Data.Repositories
                         countUpdated++;
                     }
                 }
-                await db.SaveChangesAsync(token);
+                processed = await db.SaveChangesAsync(token);
             }, token);
 
-            Console.WriteLine($"[UPSERT] {typeof(T).Name} {DateTime.Now:HH:mm:ss.fff} Added: {countInsert} Updated: {countUpdated}");
+            Console.WriteLine($"[UPSERT] {typeof(T).Name} {DateTime.Now:HH:mm:ss.fff} Processed: {processed} Added: {countInsert} Updated: {countUpdated}");
         }
 
         public async Task MarkCleanAsync(IEnumerable<T> entities, CancellationToken token)
