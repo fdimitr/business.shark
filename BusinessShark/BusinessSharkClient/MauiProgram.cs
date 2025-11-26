@@ -169,8 +169,10 @@ namespace BusinessSharkClient
             builder.Services.AddScoped<ISyncHandler, EmployeesSyncHandler>();
             builder.Services.AddScoped<ISyncHandler, DivisionTransactionSyncHandler>();
             builder.Services.AddScoped<ISyncHandler, WarehouseSyncHandler>();
+            builder.Services.AddScoped<ISyncHandler, DivisionSizeSyncHandler>();
 
             builder.Services.AddScoped<WarehouseSyncHandler>();
+            builder.Services.AddScoped<DivisionSyncHandler>();
             builder.Services.AddScoped<SyncEngine>();
 
             // Providers
@@ -178,7 +180,6 @@ namespace BusinessSharkClient
             builder.Services.AddScoped<SawmillProvider>();
             builder.Services.AddScoped<DivisionTransactionProvider>();
             builder.Services.AddScoped<DivisionWarehouseProvider>();
-            builder.Services.AddScoped<DivisionSizeProvider>();
             builder.Services.AddScoped<ToolsProvider>();
             builder.Services.AddScoped<EmployeesProvider>();
 #if DEBUG

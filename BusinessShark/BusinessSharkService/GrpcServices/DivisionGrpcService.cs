@@ -24,6 +24,7 @@ namespace BusinessSharkService.GrpcServices
                     Name = s.Name,
                     Type = (int)DivisionType.Sawmill,
                     City = s.City != null ? s.City.Name : string.Empty,
+                    DivisionSizeId = s.DivisionSizeId,
                     CountryCode = s.City != null ? s.City.Country.Code : string.Empty,
                     ProductDefinitionId = s.ProductDefinitionId,
                     VolumeCapacity = s.DivisionSize?.Size ?? 0,
@@ -40,6 +41,18 @@ namespace BusinessSharkService.GrpcServices
 
                 response.UpdatedAt = Timestamp.FromDateTime(sawmills.Max(p => p.UpdatedAt));
             }
+
+            return response;
+        }
+
+        public override async Task<DivisionUpdateResponse> Update(DivisionUpdateRequest request, ServerCallContext context)
+        {
+            var response = new DivisionUpdateResponse
+            {
+                // We can use any division handler here as they all share the same update method
+                Success = await sawmillHandler.UpdateDivisionAsync(request.DivisionId, request.DivisionSizeId, request.Name,
+                    request.Description)
+            };
 
             return response;
         }

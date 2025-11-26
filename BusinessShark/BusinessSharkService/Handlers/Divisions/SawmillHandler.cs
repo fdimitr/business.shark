@@ -10,11 +10,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BusinessSharkService.Handlers.Divisions
 {
-    public class SawmillHandler(IWorldContext worldContext, DataContext dbContext) : DivisionHandler<Sawmill>(worldContext)
+    public class SawmillHandler(IWorldContext worldContext, DataContext dbContext) : DivisionHandler<Sawmill>(worldContext, dbContext)
     {
         public async Task<List<Sawmill>> LoadListAsync(int companyId, DateTime timeStamp)
         {
-            return await dbContext.Sawmills
+            return await DbContext.Sawmills
                 .AsNoTracking()
                 .Include(s=>s.DivisionSize)
                 .Include(s => s.City)
@@ -25,7 +25,7 @@ namespace BusinessSharkService.Handlers.Divisions
 
         public async Task<Sawmill?> LoadAsync(int divisionId)
         {
-            return await dbContext.Sawmills
+            return await DbContext.Sawmills
                 .AsNoTracking()
                 .Include(s => s.DivisionSize)
                 .Include(s => s.ProductDefinition)

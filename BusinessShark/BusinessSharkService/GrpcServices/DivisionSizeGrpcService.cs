@@ -10,20 +10,27 @@ namespace BusinessSharkService.GrpcServices
     {
         private readonly ILogger<DivisionSizeGrpcService> _logger = logger;
 
-        public override async Task<DivisionSizeResponse> Load(DivisionSizeRequest request, Grpc.Core.ServerCallContext context)
+        public override async Task<DivisionSizeResponse> Sync(DivisionSizeRequest request, Grpc.Core.ServerCallContext context)
         {
-            var divisionSizes = await divisionSizeHandler.GetDivisionSizesAsync(request.DivisionTypeId);
-            var result = new DivisionSizeResponse();
-            result.Sizes.AddRange(divisionSizes.ConvertAll(ds => new DivisionSizeGrpc
+            var divisionSizes = await divisionSizeHandler.LoadAsync(request.Timestamp.ToDateTime());
+            var response = new DivisionSizeResponse();
+            if (divisionSizes.Any())
             {
-                DivisionSizeId = ds.DivisionSizeId,
-                Size = ds.Size,
-                ConstructionCost = ds.ConstructionCost,
-                MaxEmployees = ds.MaxEmployeesQuantity,
-                MaxTools = ds.MaxToolsQuantity,
-                WarehouseVolume = ds.WarehouseVolume
-            }));
-            return result;
+                response.Sizes.AddRange(divisionSizes.ConvertAll(ds => new DivisionSizeGrpc
+                {
+                    DivisionSizeId = ds.DivisionSizeId,
+                    DivisionTypeId = ds.DivisionTypeId,
+                    Size = ds.Size,
+                    ConstructionCost = ds.ConstructionCost,
+                    MaxEmployees = ds.MaxEmployeesQuantity,
+                    MaxTools = ds.MaxToolsQuantity,
+                    WarehouseVolume = ds.WarehouseVolume
+                }));
+                response.UpdatedAt =
+                    Google.Protobuf.WellKnownTypes.Timestamp.FromDateTime(divisionSizes.Max(c => c.UpdatedAt));
+
+            }
+            return response;
         }
     }
 }

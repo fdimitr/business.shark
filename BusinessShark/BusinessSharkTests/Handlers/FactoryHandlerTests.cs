@@ -57,7 +57,7 @@ namespace BusinessSharkTests.Handlers
             // Arrange
             var worldContextMock = new Mock<IWorldContext>();
             var factory = CreateFactoryWithResources(ProductDefinitions[(int)ProductType.Bed]);
-            var factoryHandler = new FactoryHandler(worldContextMock.Object);
+            var factoryHandler = new FactoryHandler(worldContextMock.Object, null!);
             // Act
             factoryHandler.StartCalculation(factory);
 
@@ -76,7 +76,7 @@ namespace BusinessSharkTests.Handlers
             factory.WarehouseProductInput![(int)ProductType.Wood].Quantity = 0; // Insufficient wood
 
             var worldContextMock = new Mock<IWorldContext>();
-            var factoryHandler = new FactoryHandler(worldContextMock.Object);
+            var factoryHandler = new FactoryHandler(worldContextMock.Object, null!);
 
             // Act
             factoryHandler.StartCalculation(factory);
@@ -93,7 +93,7 @@ namespace BusinessSharkTests.Handlers
             factory.WarehouseProductInput!.Clear(); // No resources
 
             var worldContextMock = new Mock<IWorldContext>();
-            var factoryHandler = new FactoryHandler(worldContextMock.Object);
+            var factoryHandler = new FactoryHandler(worldContextMock.Object, null!);
 
             // Act
             factoryHandler.StartCalculation(factory);
@@ -111,7 +111,7 @@ namespace BusinessSharkTests.Handlers
             var factory = CreateFactoryWithResources(productDef);
 
             var worldContextMock = new Mock<IWorldContext>();
-            var factoryHandler = new FactoryHandler(worldContextMock.Object);
+            var factoryHandler = new FactoryHandler(worldContextMock.Object, null!);
 
             // Act
             factoryHandler.StartCalculation(factory);
@@ -138,7 +138,7 @@ namespace BusinessSharkTests.Handlers
             factory.Tools!.TechLevel = 3.0;   // Increase tool tech level to boost production
 
             var worldContextMock = new Mock<IWorldContext>();
-            var factoryHandler = new FactoryHandler(worldContextMock.Object);
+            var factoryHandler = new FactoryHandler(worldContextMock.Object, null!);
 
             // Act
             factoryHandler.StartCalculation(factory);
@@ -166,7 +166,7 @@ namespace BusinessSharkTests.Handlers
             factory.Tools!.TechLevel = 3.0;   // Increase tool tech level to boost production
 
             var worldContextMock = new Mock<IWorldContext>();
-            var factoryHandler = new FactoryHandler(worldContextMock.Object);
+            var factoryHandler = new FactoryHandler(worldContextMock.Object, null!);
 
 
             // Act

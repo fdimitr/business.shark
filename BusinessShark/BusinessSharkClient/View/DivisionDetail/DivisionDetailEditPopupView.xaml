@@ -3,13 +3,11 @@
                xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
                xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
                xmlns:popup="clr-namespace:Syncfusion.Maui.Popup;assembly=Syncfusion.Maui.Popup"
+               xmlns:view="clr-namespace:BusinessSharkClient.View"
                xmlns:inputLayout="clr-namespace:Syncfusion.Maui.Core;assembly=Syncfusion.Maui.Core"
                xmlns:editors="clr-namespace:Syncfusion.Maui.Inputs;assembly=Syncfusion.Maui.Inputs"
                x:Class="BusinessSharkClient.View.DivisionDetail.DivisionDetailEditPopupView"
                AutoSizeMode="Height"
-               AppearanceMode="TwoButton"
-               AcceptButtonText="SAVE"
-               DeclineButtonText="CANCEL"
                ShowCloseButton="True"
                ShowFooter="True" >
         <popup:SfPopup.HeaderTemplate>
@@ -22,7 +20,25 @@
                        FontAttributes="Bold"/>
             </DataTemplate>
         </popup:SfPopup.HeaderTemplate>
-        <popup:SfPopup.PopupStyle>
+        <popup:SfPopup.FooterTemplate>
+            <DataTemplate>
+                <Grid ColumnDefinitions="*,*">
+                    <Button Text="CANCEL"
+                            BackgroundColor="Transparent"
+                            TextColor="Gray"
+                            Clicked="OnCancelClicked"
+                            Grid.Column="0"/>
+
+                    <Button Text="SAVE"
+                            BackgroundColor="Transparent"
+                            TextColor="#512BD4"
+                            FontAttributes="Bold"
+                            Clicked="OnSaveClicked"
+                            Grid.Column="1"/>
+                </Grid>
+            </DataTemplate>
+        </popup:SfPopup.FooterTemplate>
+    <popup:SfPopup.PopupStyle>
             <popup:PopupStyle CornerRadius="10"/>
         </popup:SfPopup.PopupStyle>
         <popup:SfPopup.ContentTemplate>
@@ -43,10 +59,14 @@
                            FontSize="14" 
                            HorizontalTextAlignment="Start"/>
                 <editors:SfComboBox IsEditable="False"
-                                        ItemsSource="{Binding Path=Sizes, Source={x:Reference SfPopup}}"
-                                        DisplayMemberPath="SelectedValue"
-                                        TextMemberPath="SelectedValue" 
-                                        SelectedValuePath="DivisionSizeId">
+                                    IsClearButtonVisible="False"
+                                    x:Name="CmbSizes"
+                                    ItemsSource="{Binding Path=Sizes, Source={x:Reference SfPopup}}"
+                                    DisplayMemberPath="SelectedValue"
+                                    TextMemberPath="SelectedValue"
+                                    SelectedValue="{Binding Path=SelectedSize, Source={x:Reference SfPopup}}"
+                                    SelectedItem="{Binding Path=SelectedSizeItem, Source={x:Reference SfPopup}}"
+                                    SelectedValuePath="DivisionSizeId">
                     <editors:SfComboBox.DropDownButtonSettings>
                         <editors:DropDownButtonSettings Width="50" Height="50" />
                     </editors:SfComboBox.DropDownButtonSettings>
@@ -82,7 +102,7 @@
                                                    VerticalTextAlignment="Center"
                                                    Opacity=".54"
                                                    FontSize="12"
-                                                   Text="{Binding MaxEmployees, StringFormat='Employees={0}'}"/>
+                                                   Text="{Binding MaxEmployeesQuantity, StringFormat='Employees={0}'}"/>
                                         </Grid>
                                     </StackLayout>
                                 </Grid>
@@ -90,8 +110,8 @@
                         </DataTemplate>
                     </editors:SfComboBox.ItemTemplate>
                 </editors:SfComboBox>
-
             </VerticalStackLayout>
             </DataTemplate>
         </popup:SfPopup.ContentTemplate>
+        <view:ConfirmationPopup x:Name="DivisionConfirmationPopup"></view:ConfirmationPopup>
 </popup:SfPopup>

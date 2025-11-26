@@ -5,6 +5,9 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
+using BusinessSharkClient.Data.Entities;
+using BusinessSharkClient.Data.Repositories.Interfaces;
+using BusinessSharkClient.Data.Sync;
 
 namespace BusinessSharkClient.View.Divisions;
 
@@ -37,20 +40,22 @@ public partial class SawmillListView : ContentView, INotifyPropertyChanged
     private readonly GlobalDataProvider _globalDataProvider;
     private readonly DivisionTransactionProvider _transactionProvider;
     private readonly DivisionWarehouseProvider _warehouseProvider;
-    private readonly DivisionSizeProvider _divisionSizeProvider;
+    private readonly ILocalRepository<DivisionSizeEntity> _repoDivisionSize;
     private readonly ToolsProvider _toolsProvider;
     private readonly EmployeesProvider _employeesProvider;
+    private readonly DivisionSyncHandler _divisionSyncHandler;
 
     public SawmillListView(GlobalDataProvider globalDataProvider, SawmillProvider sawmillProvider, DivisionTransactionProvider transactionProvider, 
-        DivisionWarehouseProvider warehouseProvider, DivisionSizeProvider divisionSizeProvider, ToolsProvider toolsProvider, EmployeesProvider employeesProvider)
+        DivisionWarehouseProvider warehouseProvider, ILocalRepository<DivisionSizeEntity> repoDivisionSize, ToolsProvider toolsProvider, EmployeesProvider employeesProvider, DivisionSyncHandler divisionSyncHandler)
     {
         _sawmillProvider = sawmillProvider;
         _globalDataProvider = globalDataProvider;
         _transactionProvider = transactionProvider;
         _warehouseProvider = warehouseProvider;
-        _divisionSizeProvider = divisionSizeProvider;
+        _repoDivisionSize = repoDivisionSize;
         _toolsProvider = toolsProvider;
         _employeesProvider = employeesProvider;
+        _divisionSyncHandler = divisionSyncHandler;
         InitializeComponent();
 
         OpenDetailsCommand = new Command<SawmillListModel>(OnOpenDetails);
@@ -81,8 +86,8 @@ public partial class SawmillListView : ContentView, INotifyPropertyChanged
     {
         try
         {
-            var sawmillDetailPage = new SawmillDetailPage(_globalDataProvider, _sawmillProvider, _transactionProvider,
-                _warehouseProvider, _divisionSizeProvider, _toolsProvider, _employeesProvider, _transactionProvider, sawmill.Id);
+            var sawmillDetailPage = new SawmillDetailPage(_globalDataProvider, _divisionSyncHandler, _sawmillProvider, _transactionProvider,
+                _warehouseProvider, _repoDivisionSize, _toolsProvider, _employeesProvider, _transactionProvider, sawmill.Id);
             await Navigation.PushAsync(sawmillDetailPage);
         }
         catch (Exception ex)

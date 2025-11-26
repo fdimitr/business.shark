@@ -85,32 +85,29 @@ namespace BusinessSharkService.DataAccess
             modelBuilder.Entity<World>()
 
                 .HasData(new World
-            {
-                Id = 1,
-                CurrentDate = new DateTime(1900, 1, 1, 0, 0, 0, DateTimeKind.Utc)
-            });
+                {
+                    Id = 1,
+                    CurrentDate = new DateTime(1900, 1, 1, 0, 0, 0, DateTimeKind.Utc)
+                });
 
             // **************** Seeding Product Categories **************************
             modelBuilder.Entity<ProductCategory>().HasData(new ProductCategory
             {
                 ProductCategoryId = 1,
                 Name = "Raw Materials",
-                SortOrder = 1,
-                UpdatedAt = DateTime.UtcNow
+                SortOrder = 1
             });
             modelBuilder.Entity<ProductCategory>().HasData(new ProductCategory
             {
                 ProductCategoryId = 2,
                 Name = "Household Furniture",
-                SortOrder = 2,
-                UpdatedAt = DateTime.UtcNow
+                SortOrder = 2
             });
             modelBuilder.Entity<ProductCategory>().HasData(new ProductCategory
             {
                 ProductCategoryId = 3,
                 Name = "Tableware",
-                SortOrder = 3,
-                UpdatedAt = DateTime.UtcNow
+                SortOrder = 3
             });
 
             // **************** Seeding Product Definition from JSON ****************
@@ -145,16 +142,14 @@ namespace BusinessSharkService.DataAccess
                 {
                     CountryId = 1,
                     Code = "UA",
-                    Name = "Ukraine",
-                    UpdatedAt = DateTime.UtcNow
+                    Name = "Ukraine"
                 });
 
                 modelBuilder.Entity<Country>().HasData(new Country
                 {
                     CountryId = 2,
                     Code = "PL",
-                    Name = "Poland",
-                    UpdatedAt = DateTime.UtcNow
+                    Name = "Poland"
                 });
 
                 modelBuilder.Entity<City>().HasData(new City
@@ -164,8 +159,7 @@ namespace BusinessSharkService.DataAccess
                     CountryId = 1,
                     Country = null!,
                     Population = 1500000,
-                    AverageSalary = 1300.0,
-                    UpdatedAt = DateTime.UtcNow
+                    AverageSalary = 1300.0
                 });
                 modelBuilder.Entity<City>().HasData(new City
                 {
@@ -174,8 +168,7 @@ namespace BusinessSharkService.DataAccess
                     CountryId = 1,
                     Country = null!,
                     Population = 3000000,
-                    AverageSalary = 1500.0,
-                    UpdatedAt = DateTime.UtcNow
+                    AverageSalary = 1500.0
                 });
                 modelBuilder.Entity<City>().HasData(new City
                 {
@@ -184,8 +177,7 @@ namespace BusinessSharkService.DataAccess
                     CountryId = 1,
                     Country = null!,
                     Population = 800000,
-                    AverageSalary = 1200.0,
-                    UpdatedAt = DateTime.UtcNow
+                    AverageSalary = 1200.0
                 });
                 modelBuilder.Entity<City>().HasData(new City
                 {
@@ -194,8 +186,7 @@ namespace BusinessSharkService.DataAccess
                     CountryId = 2,
                     Country = null!,
                     Population = 800000,
-                    AverageSalary = 2000.0,
-                    UpdatedAt = DateTime.UtcNow
+                    AverageSalary = 2000.0
                 });
 
                 modelBuilder.Entity<DivisionSize>().HasData(

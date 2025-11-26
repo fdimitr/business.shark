@@ -103,7 +103,7 @@
                                     Padding="5"
                                     StrokeShape="RoundRectangle 10">
                                 <VerticalStackLayout>
-                                    <Label Text="Sales Limit"></Label>
+                                    <Label Text="Sales Price"></Label>
                                     <editors:SfNumericEntry x:Name="SalesPriceEntry"
                                                             Value="{Binding SalesPrice}"
                                                             HorizontalOptions="Center"
@@ -121,7 +121,7 @@
                         </VerticalStackLayout>
 
                         <VerticalStackLayout Grid.Column="2" Margin="0,0,0,10">
-                            <buttons:SfCheckBox Margin="20,0,0,30"
+                            <buttons:SfCheckBox Margin="20,0,0,23"
                                                 IsChecked="{Binding AvailableForSale}"
                                                 Text="Sale" />
                             <Border Stroke="DarkGray"

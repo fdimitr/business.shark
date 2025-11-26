@@ -56,5 +56,17 @@ namespace BusinessSharkClient.Logic
             if (response == null) throw new Exception($"Sawmill wasn't found by id = {divisionId}");
             return response;
         }
+
+        public async Task<bool> UpdateDivisionAsync(int divisionId, string name, int divisionSizeId)
+        {
+            var division = await repo.GetByIdAsync(divisionId);
+            if (division == null) return false;
+
+            division.Name = name;
+            division.DivisionSizeId = divisionSizeId;
+            division.IsDirty = true;
+            await repo.UpsertAsync(division, CancellationToken.None);
+            return true;
+        }
     }
 }

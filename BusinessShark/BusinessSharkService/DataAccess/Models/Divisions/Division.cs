@@ -16,7 +16,7 @@ namespace BusinessSharkService.DataAccess.Models.Divisions
 
         public int CompanyId { get; set; }
         public Company? Company { get; set; }
-        public DateTime UpdatedAt { get; set; }
+        public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
         public int CityId { get; set; }
         public City? City { get; set; }
 

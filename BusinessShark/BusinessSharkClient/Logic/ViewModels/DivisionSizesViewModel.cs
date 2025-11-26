@@ -1,31 +1,17 @@
-﻿using BusinessSharkClient.Logic.Models;
+﻿using BusinessSharkClient.Data.Entities;
+using BusinessSharkClient.Data.Repositories.Interfaces;
 using BusinessSharkShared;
 
 namespace BusinessSharkClient.Logic.ViewModels
 {
-    public class DivisionSizeViewModel
+    public class DivisionSizeViewModel(ILocalRepository<DivisionSizeEntity> repo)
     {
-        private readonly DivisionSizeProvider _divisionSizeProvider;
-
-        public DivisionSizeViewModel(DivisionSizeProvider divisionSizeProvider)
-        {
-            _divisionSizeProvider = divisionSizeProvider;
-        }
-
-        public List<DivisionSizeModel> Sizes { get; set; } = new();
+        public List<DivisionSizeEntity> Sizes { get; set; } = new();
 
         public async Task LoadAsync(DivisionType divisionTypeId)
         {
-            var sizes = await _divisionSizeProvider.GetDivisionSizesAsync(divisionTypeId);
-            Sizes.AddRange(sizes.ConvertAll(size => new DivisionSizeModel
-            {
-                DivisionSizeId = size.DivisionSizeId,
-                Size = size.Size,
-                ConstructionCost = size.ConstructionCost,
-                MaxEmployees = size.MaxEmployees,
-                MaxTools = size.MaxTools,
-                WarehouseVolume = size.WarehouseVolume
-            }));
+            var sizes = await repo.GetAllAsync();
+            Sizes.AddRange(sizes.Where(size => size.DivisionTypeId == (int)divisionTypeId));
         }
     }
 }

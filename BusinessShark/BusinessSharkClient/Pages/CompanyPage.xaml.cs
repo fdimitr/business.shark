@@ -1,4 +1,7 @@
-﻿using BusinessSharkClient.Logic;
+﻿using BusinessSharkClient.Data.Entities;
+using BusinessSharkClient.Data.Repositories.Interfaces;
+using BusinessSharkClient.Data.Sync;
+using BusinessSharkClient.Logic;
 using BusinessSharkClient.View.Divisions;
 
 namespace BusinessSharkClient.Pages;
@@ -9,9 +12,10 @@ public partial class CompanyPage : ContentPage
     private readonly GlobalDataProvider _globalDataProvider; 
     private readonly DivisionTransactionProvider _transactionProvider;
     private readonly DivisionWarehouseProvider _warehouseProvider;
-    private readonly DivisionSizeProvider _divisionSizeProvider;
+    private readonly ILocalRepository<DivisionSizeEntity> _repoDivisionSize;
     private readonly ToolsProvider _toolsProvider;
     private readonly EmployeesProvider _employeesProvider;
+    private readonly DivisionSyncHandler _divisionSyncHandler;
 
     private string _selectedSection = "Stores";
     public string SelectedSection
@@ -28,16 +32,17 @@ public partial class CompanyPage : ContentPage
     }
 
     public CompanyPage(GlobalDataProvider globalDataProvider, SawmillProvider sawmillProvider, DivisionTransactionProvider divisionTransactionProvider, 
-        DivisionWarehouseProvider warehouseProvider, DivisionSizeProvider divisionSizeProvider, ToolsProvider toolsProvider, EmployeesProvider employeesProvider)
+        DivisionWarehouseProvider warehouseProvider, ILocalRepository<DivisionSizeEntity> repoDivisionSize, ToolsProvider toolsProvider, EmployeesProvider employeesProvider, DivisionSyncHandler divisionSyncHandler)
     {
 		InitializeComponent();
         _sawmillProvider = sawmillProvider;
         _globalDataProvider = globalDataProvider;
         _transactionProvider = divisionTransactionProvider;
         _warehouseProvider = warehouseProvider;
-        _divisionSizeProvider = divisionSizeProvider;
+        _repoDivisionSize = repoDivisionSize;
         _toolsProvider = toolsProvider;
         _employeesProvider = employeesProvider;
+        _divisionSyncHandler = divisionSyncHandler;
         SelectedSection = "Stores";
 
         DynamicContentArea.Content = new StoresListView();
@@ -56,7 +61,7 @@ public partial class CompanyPage : ContentPage
         // Подгружаем нужный контрол
         IView newContent = section switch
         {
-            "Sawmills" => new SawmillListView(_globalDataProvider, _sawmillProvider, _transactionProvider, _warehouseProvider, _divisionSizeProvider, _toolsProvider, _employeesProvider),
+            "Sawmills" => new SawmillListView(_globalDataProvider, _sawmillProvider, _transactionProvider, _warehouseProvider, _repoDivisionSize, _toolsProvider, _employeesProvider, _divisionSyncHandler),
             "Warehouses" => new WarehouseListView(),
             "Factories" => new FactoryListView(),
             "Stores" => new StoresListView(),

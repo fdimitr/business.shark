@@ -1,5 +1,7 @@
 ﻿using System.Collections.ObjectModel;
 using System.Windows.Input;
+using BusinessSharkClient.Data.Entities;
+using BusinessSharkClient.Data.Repositories.Interfaces;
 using BusinessSharkClient.Logic.Models;
 using BusinessSharkShared;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -14,21 +16,24 @@ namespace BusinessSharkClient.Logic.ViewModels
         private readonly ToolsProvider _toolsProvider;
         private readonly EmployeesProvider _employeesProvider;
         private readonly DivisionTransactionProvider _divisionTransactionProvider;
+        private readonly DivisionWarehouseProvider _warehouseProvider;
 
         public SawmillDetailViewModel(GlobalDataProvider globalDataProvider, 
-            SawmillProvider sawmillProvider, 
-            DivisionSizeProvider divisionSizeProvider,
+            SawmillProvider sawmillProvider,
+            ILocalRepository<DivisionSizeEntity> repoDivisionSize,
             ToolsProvider toolsProvider,
             EmployeesProvider employeesProvider,
-            DivisionTransactionProvider divisionTransactionProvider)
+            DivisionTransactionProvider divisionTransactionProvider,
+            DivisionWarehouseProvider warehouseProvider)
         {
             _sawmillProvider = sawmillProvider;
             _toolsProvider = toolsProvider;
             _globalDataProvider = globalDataProvider;
             _employeesProvider = employeesProvider;
             _divisionTransactionProvider = divisionTransactionProvider; 
+            _warehouseProvider = warehouseProvider;
             SaveDivisionDetailCommand = new Command(OnSaveDivisionDetail);
-            SizeViewModel = new(divisionSizeProvider);
+            SizeViewModel = new(repoDivisionSize);
 
         }
 
@@ -102,10 +107,9 @@ namespace BusinessSharkClient.Logic.ViewModels
         [ObservableProperty]
         private double efficiency;
 
-        public ObservableCollection<DivisionSizeModel> Sizes { get; set; } = new();
-
-
         public DivisionSizeViewModel SizeViewModel { get; }
+
+        public int DivisionSizeId { get; set; }
 
 
         internal async Task LoadAsync(int divisionId)
@@ -113,17 +117,13 @@ namespace BusinessSharkClient.Logic.ViewModels
             var response = await _sawmillProvider.LoadDetail(divisionId);
 
             await SizeViewModel.LoadAsync(DivisionType.Sawmill);
-            foreach (var size in SizeViewModel.Sizes)
-            {
-                Sizes.Add(size);
-            }
 
             // Cache product definitions for fast lookup
             var productDefinition = _globalDataProvider.ProductDefinitions.FirstOrDefault(p => p.ProductDefinitionId == response.ProductDefinitionId);
 
             // SAWMILL
             DivisionId = divisionId;
-            
+            DivisionSizeId = response.DivisionSizeId;
             Name = response.Name;
             Description = response.Description;
             City = response.City;
@@ -161,6 +161,19 @@ namespace BusinessSharkClient.Logic.ViewModels
             EquipmentTechLevel = tools.TechLevel;
             Wear = tools.Wear;
             Efficiency = tools.Efficiency;
+        }
+
+        internal async Task<bool> UpdateDivisionAsync()
+        {
+            var result = await _sawmillProvider.UpdateDivisionAsync(DivisionId, Name!, DivisionSizeId);
+
+            var size = SizeViewModel.Sizes.FirstOrDefault(s => s.Id == DivisionSizeId);
+            if (size != null)
+            {
+                result &= await _warehouseProvider.UpdatedCapacityAsync(DivisionId, size.WarehouseVolume);
+            }
+
+            return result;
         }
 
     }

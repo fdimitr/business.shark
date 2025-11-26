@@ -4,18 +4,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BusinessSharkService.Handlers
 {
-    public class DivisionSizeHandler
+    public class DivisionSizeHandler(DataContext dbContext)
     {
-        private readonly DataContext _dbContext;
-        public DivisionSizeHandler(DataContext dbContext)
+        public async Task<List<DivisionSize>> LoadAsync(DateTime timestamp)
         {
-            _dbContext = dbContext;
-        }
-
-        public async Task<List<DivisionSize>> GetDivisionSizesAsync(int divisionTypeId)
-        {
-            return await _dbContext.DivisionSizes
-                .Where(ds => ds.DivisionTypeId == divisionTypeId)
+            return await dbContext.DivisionSizes
+                .Where(ds => ds.UpdatedAt > timestamp)
                 .ToListAsync();
         }
     }

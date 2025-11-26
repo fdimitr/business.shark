@@ -15,5 +15,6 @@ namespace BusinessSharkService.DataAccess.Models
         public int MaxToolsQuantity { get; set; }
 
         public int WarehouseVolume { get; set; }
+        public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
     }
 }

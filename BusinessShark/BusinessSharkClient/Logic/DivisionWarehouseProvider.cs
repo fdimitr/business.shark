@@ -59,9 +59,21 @@ namespace BusinessSharkClient.Logic
                 }
             }
 
-            await syncHandler.PushAsync(CancellationToken.None);
+            // Sync the changes with the server
+            await Task.Run(async () => await syncHandler.PushAsync(CancellationToken.None));
 
             return new DivisionWarehouseUpdateResponse { Success = true, Message = "Update successful" };
+        }
+
+        public async Task<bool> UpdatedCapacityAsync(int divisionId, int sizeWarehouseVolume)
+        {
+            var warehouses = await repo.Query().Where(x => x.DivisionId == divisionId ).ToListAsync();
+            foreach (var warehouse in warehouses)
+            {
+                warehouse.WarehouseCapacity = sizeWarehouseVolume;
+                await repo.UpsertAsync(warehouse, CancellationToken.None);
+            }
+            return true;
         }
     }
 }

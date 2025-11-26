@@ -78,52 +78,7 @@
 
                         <view:DivisionDetailEditPopupView x:Name="DivisionPopup"
                                                           Header="Edit Sawmill">
-
-                            </view:DivisionDetailEditPopupView>
-                            <!--<syncfusion:SfPopup x:Name="DivisionPopup"
-                                                AutoSizeMode="Height"
-                                                AppearanceMode="TwoButton"
-                                                AcceptButtonText="SAVE"
-                                                DeclineButtonText="CANCEL"
-                                                ShowCloseButton="True"
-                                                ShowFooter="True" >
-                                <syncfusion:SfPopup.HeaderTemplate>
-                                <DataTemplate>
-                                    <Label Text="Edit Sawmill" 
-                                           VerticalTextAlignment="Center" 
-                                           FontSize="18" 
-                                           HorizontalTextAlignment="Center" 
-                                           FontAttributes="Bold"/>
-                                </DataTemplate>
-                            </syncfusion:SfPopup.HeaderTemplate>
-                            <syncfusion:SfPopup.PopupStyle>
-                                <syncfusion:PopupStyle CornerRadius="10"/>
-                            </syncfusion:SfPopup.PopupStyle>
-                            <syncfusion:SfPopup.ContentTemplate>
-                                <DataTemplate>
-                                    <VerticalStackLayout BackgroundColor="White"
-                                                         Margin="10,0,10,0"
-                                                         Padding="10">
-                                        <syncfusion:SfTextInputLayout Hint="Sawmill Name"
-                                                                      ContainerType="Outlined"
-                                                                      HorizontalOptions="Center"
-                                                                      VerticalOptions="Center">
-                                            <Entry Text="{Binding Name}"
-                                                   MaxLength="30"
-                                                   Style="{StaticResource TableEntryStyle}"></Entry>
-                                        </syncfusion:SfTextInputLayout>
-                                        <Label Text="Size:"></Label>
-                                        <editors:SfComboBox x:Name="ComboBoxSawmillSize"
-                                                            ItemsSource="{Binding Sizes}"
-                                                            IsEditable="false"
-                                                            DisplayMemberPath="Size"
-                                                            TextMemberPath="Size"
-                                                            MaxDropDownHeight="150" />
-                                    </VerticalStackLayout>
-                                </DataTemplate>
-                            </syncfusion:SfPopup.ContentTemplate>
-                        </syncfusion:SfPopup>-->
-
+                        </view:DivisionDetailEditPopupView>
                             <!-- Name -->
                         <VerticalStackLayout Grid.Row="1" Grid.Column="0">
                             <Label Text="Name:" Style="{StaticResource FieldNameStyle}" />

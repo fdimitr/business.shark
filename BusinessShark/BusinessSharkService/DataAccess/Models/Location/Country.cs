@@ -18,7 +18,7 @@ namespace BusinessSharkService.DataAccess.Models.Location
         public required string Code { get; set; }
 
         [Required]
-        public DateTime UpdatedAt { get; set; }
+        public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 
         public List<City> Cities { get; set; } = new();
     }

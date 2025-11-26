@@ -5,6 +5,7 @@ namespace BusinessSharkClient.Data
 {
     public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
     {
+        public DbSet<DivisionSizeEntity> DivisionSizes => Set<DivisionSizeEntity>();
         public DbSet<ProductWarehouseEntity> Products => Set<ProductWarehouseEntity>();
         public DbSet<WarehouseEntity> Warehouses => Set<WarehouseEntity>();
         public DbSet<DivisionTransactionEntity> DivisionTransactions => Set<DivisionTransactionEntity>();

@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics;
+using BusinessSharkService.DataAccess;
 using BusinessSharkService.DataAccess.Models.Divisions;
 using BusinessSharkService.DataAccess.Models.Items;
 using BusinessSharkService.Extensions;
@@ -6,7 +7,7 @@ using BusinessSharkService.Handlers.Interfaces;
 
 namespace BusinessSharkService.Handlers.Divisions
 {
-    public class FactoryHandler(IWorldContext worldContext) : DivisionHandler<Factory>(worldContext)
+    public class FactoryHandler(IWorldContext worldContext, DataContext dbContext) : DivisionHandler<Factory>(worldContext, dbContext)
     {
         internal struct QualityItem(double quality, double qualityImpact)
         {
@@ -147,7 +148,7 @@ namespace BusinessSharkService.Handlers.Divisions
             return itemDef.BaseProductionCount * quantity;
         }
 
-        public override void CalculateCosts(Factory Division, int quantityProduced, double qualityProduced)
+        public override void CalculateCosts(Factory division, int quantityProduced, double qualityProduced)
         {
             throw new NotImplementedException();
         }

@@ -1,17 +1,51 @@
-﻿using BusinessSharkService.DataAccess.Models.Divisions;
+﻿using BusinessSharkService.DataAccess;
+using BusinessSharkService.DataAccess.Models.Divisions;
 using BusinessSharkService.DataAccess.Models.Items;
 using BusinessSharkService.Extensions;
 using BusinessSharkService.Handlers.Interfaces;
+using Microsoft.EntityFrameworkCore;
 
 namespace BusinessSharkService.Handlers.Divisions
 {
-    public abstract class DivisionHandler<T>(IWorldContext worldContext) where T: Division
+    public abstract class DivisionHandler<T>(IWorldContext worldContext, DataContext dbContext) where T: Division
     {
-        protected IWorldContext WorldContext => worldContext;
+        protected readonly IWorldContext WorldContext = worldContext;
+        protected readonly DataContext DbContext = dbContext;
 
         public abstract void StartCalculation(T division);
         public abstract void CompleteCalculation(T division);
         public abstract void CalculateCosts(T division, int quantityProduced, double qualityProduced);
+
+        public async Task<bool> UpdateDivisionAsync(int divisionId, int divisionSizeId, string name, string description)
+        {
+            // Find the division by its ID
+            var division = await DbContext.Divisions.FindAsync(divisionId);
+            if (division == null) return false;
+
+            division.Name = name;
+            division.Description = description;
+
+            // Update division size and adjust warehouse capacity if it has changed
+            if (division.DivisionSizeId != divisionSizeId)
+            {
+                var divisionSize = await DbContext.DivisionSizes.FindAsync(divisionSizeId);
+                if (divisionSize != null)
+                {
+                    division.DivisionSizeId = divisionSizeId;
+
+                    // Update the output warehouse capacity based on the new division size
+                    var warehouse = await DbContext.Warehouses.Where(w =>
+                        w.DivisionId == divisionId).ToListAsync();
+                    foreach (var wh in warehouse)
+                    {
+                        wh.VolumeCapacity = divisionSize.WarehouseVolume;
+                    }   
+                }
+            }
+
+            await DbContext.SaveChangesAsync();
+            return true;
+        }
 
         public void CalculationOfToolWear(T division)
         {
@@ -37,7 +71,7 @@ namespace BusinessSharkService.Handlers.Divisions
         {
             foreach (var route in division.DeliveryRoutes)
             {
-                var fromDivision = worldContext.Divisions[route.DivisionId];
+                var fromDivision = WorldContext.Divisions[route.DivisionId];
                 if (fromDivision.WarehouseProductOutput.TryGetItem(route.ProductDefinitionId, out var item))
                 {
                     if (item is { Quantity: > 0 })
@@ -73,11 +107,11 @@ namespace BusinessSharkService.Handlers.Divisions
 
         }
 
-        public void CompleteTransferItems(T Division)
+        public void CompleteTransferItems(T division)
         {
-            foreach (var route in Division.DeliveryRoutes)
+            foreach (var route in division.DeliveryRoutes)
             {
-                if (Division.WarehouseProductInput.TryGetItem(route.ProductDefinitionId, out var item))
+                if (division.WarehouseProductInput.TryGetItem(route.ProductDefinitionId, out var item))
                 {
                     if (item.ProcessingQuantity > 0)
                     {

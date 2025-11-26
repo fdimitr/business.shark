@@ -12,6 +12,7 @@ namespace BusinessSharkClient.Data.Entities
         public bool IsDeleted { get; set; }
 
         public int CompanyId { get; set; }
+        public int DivisionSizeId { get; set; }
         public DivisionType DivisionType { get; set; }
 
         [Required]

@@ -1,4 +1,5 @@
-﻿using BusinessSharkClient.Data.Entities;
+﻿using System.Threading.Channels;
+using BusinessSharkClient.Data.Entities;
 using BusinessSharkClient.Data.Repositories;
 using BusinessSharkClient.Data.Repositories.Interfaces;
 using BusinessSharkClient.Data.Sync.Interfaces;
@@ -16,10 +17,25 @@ namespace BusinessSharkClient.Data.Sync
         public override string EntityName => "Divisions";
         public SyncPriority Priority => SyncPriority.High;
 
-        public Task<bool> PushAsync(CancellationToken token = default)
+        public async Task<bool> PushAsync(CancellationToken token = default)
         {
-            // Divisions is not pushed from client to server
-            return Task.FromResult(true);
+            var result = false;
+            var changes = await repo.GetDirtyAsync();
+            foreach (var division in changes)
+            {
+                result &= (await remote.UpdateAsync(new DivisionUpdateRequest
+                {
+                    DivisionId = division.Id,
+                    Name = division.Name,
+                    DivisionSizeId = division.DivisionSizeId,
+                    Description = division.Description
+                })).Success;
+            }
+
+            // mark changes as clean (not dirty)
+            if (result) await repo.MarkCleanAsync(changes, CancellationToken.None);
+
+            return result;
         }
 
         public async Task<bool> PullAsync(int companyId, CancellationToken token = default)
@@ -43,6 +59,7 @@ namespace BusinessSharkClient.Data.Sync
                 {
                     Id = s.DivisionId,
                     Name = s.Name,
+                    DivisionSizeId = s.DivisionSizeId,
                     CountryCode = s.CountryCode,
                     City = s.City,
                     CompanyId = companyId,
