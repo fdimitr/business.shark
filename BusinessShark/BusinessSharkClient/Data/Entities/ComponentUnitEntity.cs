@@ -16,7 +16,8 @@ namespace BusinessSharkClient.Data.Entities
         public double QualityImpact { get; set; }
 
         [NotMapped]
-        public ImageSource? Image { get; set; }
+        public ImageSource? Icon { get; set; }
+
         [NotMapped]
         public string? Name { get; set; }
 

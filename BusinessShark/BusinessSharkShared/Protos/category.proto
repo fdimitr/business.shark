@@ -3,7 +3,6 @@
 import "google/protobuf/timestamp.proto";
 
 option csharp_namespace = "BusinessSharkService";
-import "google/protobuf/empty.proto";
 
 package category;
 

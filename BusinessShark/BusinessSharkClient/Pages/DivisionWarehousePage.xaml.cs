@@ -68,17 +68,17 @@ public partial class DivisionWarehousePage : ContentPage
             DivisionWarehouse.Products.Clear();
 
             double totalOccupiedVolume = 0;
-            foreach (var product in warehouse.Products)
+            foreach (var wProduct in warehouse.Products)
             {
-                var definition = _globalDataProvider.ProductDefinitions.FirstOrDefault(pf=>pf.ProductDefinitionId == product.ProductDefinitionId);
+                var definition = _globalDataProvider.ProductDefinitions.FirstOrDefault(pf=>pf.Id == wProduct.ProductDefinitionId);
                 if (definition != null)
                 {
-                    product.Name = definition.Name;
-                    if (definition.Image != null) product.ProductIcon = definition.Image;
-                    product.Volume = (definition.Volume * product.Quantity) / DivisionWarehouse.WarehouseCapacity;
-                    totalOccupiedVolume += product.Volume;
+                    wProduct.Name = definition.Name;
+                    wProduct.ProductIcon = definition.Icon;
+                    wProduct.Volume = (definition.Volume * wProduct.Quantity) / DivisionWarehouse.WarehouseCapacity;
+                    totalOccupiedVolume += wProduct.Volume;
                 }
-                DivisionWarehouse.Products.Add(product);
+                DivisionWarehouse.Products.Add(wProduct);
             }
 
             DivisionWarehouse.CurrentFilling = totalOccupiedVolume;

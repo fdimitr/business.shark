@@ -10,7 +10,6 @@ namespace BusinessSharkClient.Data.Sync
 {
     public class ProductDefinitionSyncHandler(
         ILocalRepository<ProductDefinitionEntity> repoProd,
-        ILocalRepository<ComponentUnitEntity> repoComp,
         DataStateRepository repoDataState,
         ProductDefinitionService.ProductDefinitionServiceClient remote,
         ILogger<ProductDefinitionSyncHandler> logger) : BaseSyncHandler(repoDataState), ISyncHandler<ProductDefinitionEntity>

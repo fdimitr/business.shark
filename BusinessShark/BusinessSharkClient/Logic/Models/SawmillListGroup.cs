@@ -1,13 +1,9 @@
 ﻿namespace BusinessSharkClient.Logic.Models
 {
-    public partial class SawmillListGroup : List<SawmillListModel>
+    public partial class SawmillListGroup(string city, string countryFlag, IEnumerable<SawmillListModel> sawmills)
+        : List<SawmillListModel>(sawmills)
     {
-        public string City { get; set; }
-        public string CountryFlag { get; set; }
-        public SawmillListGroup(string city, string countryFlag, IEnumerable<SawmillListModel> sawmills) : base(sawmills)
-        {
-            City = city;
-            CountryFlag = countryFlag;
-        }
+        public string City { get; set; } = city;
+        public string CountryFlag { get; set; } = countryFlag;
     }
 }

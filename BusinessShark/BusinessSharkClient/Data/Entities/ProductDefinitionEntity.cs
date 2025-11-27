@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using BusinessSharkClient.Data.Entities.Interfaces;
 
 namespace BusinessSharkClient.Data.Entities
@@ -26,6 +27,13 @@ namespace BusinessSharkClient.Data.Entities
         public double WorkerImpactQuantity { get; set; }
         public double DeliveryPrice { get; set; }
         public required byte[] Image { get; set; }
+
+        [NotMapped]
+        private ImageSource? _icon;
+
+        [NotMapped]
+        public ImageSource Icon => _icon ??= ImageSource.FromStream(() => new MemoryStream(Image));
+
         public List<ComponentUnitEntity> ComponentUnits { get; set; } = new();
 
         public object[] GetKeyValues() => [Id];

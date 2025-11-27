@@ -84,7 +84,13 @@ public partial class DivisionDetailEditPopupView : SfPopup
         }
         catch (Exception ex)
         {
-            await App.Current.MainPage.DisplayAlert("Error", $"An unexpected error occurred: {ex.Message}", "OK");
+            // Use the Window property to get the current window and its Page, and null-check before calling DisplayAlert
+            var page = Window?.Page;
+            if (page != null)
+            {
+                await page.DisplayAlert("Error", $"An unexpected error occurred: {ex.Message}", "OK");
+            }
+            // Optionally, handle the case where page is null (e.g., log or ignore)
         }
     }
 

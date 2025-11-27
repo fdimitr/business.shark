@@ -1,8 +1,6 @@
-﻿using System.Collections.ObjectModel;
-using System.Windows.Input;
+﻿using System.Windows.Input;
 using BusinessSharkClient.Data.Entities;
 using BusinessSharkClient.Data.Repositories.Interfaces;
-using BusinessSharkClient.Logic.Models;
 using BusinessSharkShared;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -119,7 +117,7 @@ namespace BusinessSharkClient.Logic.ViewModels
             await SizeViewModel.LoadAsync(DivisionType.Sawmill);
 
             // Cache product definitions for fast lookup
-            var productDefinition = _globalDataProvider.ProductDefinitions.FirstOrDefault(p => p.ProductDefinitionId == response.ProductDefinitionId);
+            var productDefinition = _globalDataProvider.ProductDefinitions.FirstOrDefault(p => p.Id == response.ProductDefinitionId);
 
             // SAWMILL
             DivisionId = divisionId;
@@ -134,7 +132,7 @@ namespace BusinessSharkClient.Logic.ViewModels
 
             if (productDefinition != null)
             {
-                ProductIcon = productDefinition.Image;
+                ProductIcon = productDefinition.Icon;
             }
 
             // PRODUCTION

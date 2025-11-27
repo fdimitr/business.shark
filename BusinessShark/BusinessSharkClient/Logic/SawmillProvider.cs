@@ -13,15 +13,15 @@ namespace BusinessSharkClient.Logic
     {
         public async Task<ObservableCollection<SawmillListGroup>> LoadList()
         {
-            var response = await repo.Query().Where(d=>d.DivisionType == DivisionType.Sawmill).ToListAsync();
-            if (!response.Any())
+            var divisions = await repo.Query().Where(d=>d.DivisionType == DivisionType.Sawmill).ToListAsync();
+            if (!divisions.Any())
                 return new ObservableCollection<SawmillListGroup>();
 
             // Cache product definitions for fast lookup
             var productLookup = globalDataProvider.ProductDefinitions
-                .ToDictionary(p => p.ProductDefinitionId);
+                .ToDictionary(p => p.Id);
 
-            var grouped = response
+            var grouped = divisions
                 .GroupBy(s => new { s.City, s.CountryCode })
                 .Select(group =>
                 {
@@ -34,7 +34,7 @@ namespace BusinessSharkClient.Logic
                             Id = s.Id,
                             Name = s.Name,
                             ProductName = productDef?.Name ?? "Unknown",
-                            ProductIcon = productDef?.Image ?? string.Empty,
+                            ProductIcon = productDef?.Icon,
                             Volume = $"{s.VolumeCapacity}m³"
                         };
                     });

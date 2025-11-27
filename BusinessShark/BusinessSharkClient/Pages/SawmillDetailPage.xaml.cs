@@ -16,7 +16,6 @@ public partial class SawmillDetailPage : ContentPage
     public ICommand OpenDivisionWarehouseCommand { get; }
 
     public SawmillDetailViewModel SawmillDetail { get; set; }
-    public DivisionSizeViewModel Sizes { get; set; }
 
     private readonly DivisionTransactionProvider _transactionProvider;
     private readonly DivisionWarehouseProvider _warehouseProvider;
