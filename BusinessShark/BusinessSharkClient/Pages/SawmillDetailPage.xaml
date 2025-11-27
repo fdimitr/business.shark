@@ -108,7 +108,7 @@
                             <GraphicsView Style="{StaticResource DottedLineStyle}" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Row="3" Grid.Column="1">
-                             <Label Text="{Binding VolumeCapacity, StringFormat='{0:F2} m2'}" Style="{StaticResource FieldValueStyle}" />
+                            <Label Text="{Binding DivisionSize, StringFormat='{0} hectares'}" Style="{StaticResource FieldValueStyle}" />
                             <GraphicsView Style="{StaticResource DottedLineStyle}" />
                         </VerticalStackLayout>
 

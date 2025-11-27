@@ -185,7 +185,8 @@ public partial class FinancialStatisticsPage : ContentPage
             "Employee Training",
             "Custom Amount",
             "Advertising Costs",
-            "Replenishment Amount"
+            "Business Formation",
+            "Replenishment Of Stocks"
         ];
     }
 
@@ -203,7 +204,8 @@ public partial class FinancialStatisticsPage : ContentPage
             model.EmployeeTrainingAmount.ToString("N2"),
             model.CustomAmount.ToString("N2"),
             model.AdvertisingCostsAmount.ToString("N2"),
-            model.ReplenishmentAmount.ToString("N2"),
+            model.BusinessFormationAmount.ToString("N2"),
+            model.ReplenishmentOfStocksAmount.ToString("N2"),
         ];
     }
 }

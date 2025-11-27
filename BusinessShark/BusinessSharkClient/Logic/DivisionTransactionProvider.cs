@@ -42,7 +42,8 @@ namespace BusinessSharkClient.Logic
                     EmployeeTrainingAmount = grpcModel.EmployeeTrainingAmount,
                     CustomAmount = grpcModel.CustomAmount,
                     AdvertisingCostsAmount = grpcModel.AdvertisingCostsAmount,
-                    ReplenishmentAmount = grpcModel.ReplenishmentAmount,
+                    BusinessFormationAmount = grpcModel.BusinessFormationAmount,
+                    ReplenishmentOfStocksAmount = grpcModel.ReplenishmentOfStocksAmount,
                     QuantityProduced = grpcModel.QuantityProduced,
                     QualityProduced = grpcModel.QualityProduced
                 };

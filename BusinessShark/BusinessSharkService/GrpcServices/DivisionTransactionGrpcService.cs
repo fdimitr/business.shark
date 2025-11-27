@@ -35,7 +35,8 @@ namespace BusinessSharkService.GrpcServices
                         QualityProduced = t.QualityProduced,
                         QuantityProduced = t.QuantityProduced,
                         RentalCostsAmount = t.RentalCostsAmount,
-                        ReplenishmentAmount = t.ReplenishmentAmount,
+                        BusinessFormationAmount = t.BusinessFormationAmount,
+                        ReplenishmentOfStocksAmount = t.ReplenishmentOfStocksAmount,
                         SalesProductsAmount = t.SalesProductsAmount,
                         TransactionDate = Timestamp.FromDateTime(t.TransactionDate),
                         TransportCostsAmount = t.TransportCostsAmount

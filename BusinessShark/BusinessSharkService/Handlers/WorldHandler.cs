@@ -121,7 +121,7 @@ namespace BusinessSharkService.Handlers
         /// <param name="calculationMillisecond"></param>
         private void SummarizingСalculation(CancellationToken stoppingToken, long calculationMillisecond)
         {
-            foreach(var company in _dbContext.Companies)
+            foreach(var company in _dbContext.Companies.Include(company => company.Divisions))
             {
                 var financialTransactions = new FinancialTransaction
                 {
@@ -145,13 +145,14 @@ namespace BusinessSharkService.Handlers
                     financialTransactions.EmployeeTrainingAmount += divTran.EmployeeTrainingAmount;
                     financialTransactions.CustomAmount += divTran.CustomAmount;
                     financialTransactions.AdvertisingCostsAmount += divTran.AdvertisingCostsAmount;
-                    financialTransactions.ReplenishmentAmount += divTran.ReplenishmentAmount;
+                    financialTransactions.BusinessFormationAmount += divTran.BusinessFormationAmount;
+                    financialTransactions.ReplenishmentOfStocksAmount += divTran.ReplenishmentOfStocksAmount;
                 }
 
                 financialTransactions.CalculationMilliseconds = calculationMillisecond;
                 _dbContext.FinancialTransactions.Add(financialTransactions);
 
-                var total = financialTransactions.SalesProductsAmount
+                var totalCosts = financialTransactions.SalesProductsAmount
                             - financialTransactions.PurchasedProductsAmount
                             - financialTransactions.TransportCostsAmount
                             - financialTransactions.EmployeeSalariesAmount
@@ -160,10 +161,9 @@ namespace BusinessSharkService.Handlers
                             - financialTransactions.RentalCostsAmount
                             - financialTransactions.EmployeeTrainingAmount
                             - financialTransactions.CustomAmount
-                            - financialTransactions.AdvertisingCostsAmount
-                            - financialTransactions.ReplenishmentAmount;
+                            - financialTransactions.AdvertisingCostsAmount;
 
-                company.Balance += total;
+                company.Balance += totalCosts;
             }
         }
 

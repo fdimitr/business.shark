@@ -130,16 +130,25 @@ public partial class SawmillDetailPage : ContentPage
 
             DivisionPopup.Refresh();
 
-            if (await DivisionPopup.ShowAsync())
+            // Show Popup
+            if (await DivisionPopup.ShowAsync(App.Summary.Balance))
             {
-                SawmillDetail.Name = DivisionPopup.SawmillName;
-                SawmillDetail.DivisionSizeId = DivisionPopup.SelectedSizeItem.Id;
+                var isChanged = SawmillDetail.Name != DivisionPopup.SawmillName 
+                                || SawmillDetail.DivisionSizeId != DivisionPopup.SelectedSizeItem.Id;
 
-                await SawmillDetail.UpdateDivisionAsync();
+                if (isChanged)
+                {
+                    App.Summary.Balance -= DivisionPopup.SelectedSizeItem.ConstructionCost;
+                    SawmillDetail.Name = DivisionPopup.SawmillName;
+                    SawmillDetail.DivisionSizeId = DivisionPopup.SelectedSizeItem.Id;
 
-                await DisplayAlert("Warning", $"Your Balance is {App.Summary.Balance}","OK");
-                // Sync the changes with the server
-                await Task.Run(async () => await _divisionSyncHandler.PushAsync(CancellationToken.None));
+                    // Update division details locally
+                    await SawmillDetail.UpdateDivisionAsync();
+
+                    // Sync the changes with the server
+                    await Task.Run(async () => await _divisionSyncHandler.PushAsync(CancellationToken.None));
+
+                }
             }
         }
         catch (Exception ex)

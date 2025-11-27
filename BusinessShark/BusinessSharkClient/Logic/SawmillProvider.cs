@@ -9,10 +9,12 @@ namespace BusinessSharkClient.Logic
 {
     public class SawmillProvider(
         ILocalRepository<DivisionEntity> repo,
+        ILocalRepository<DivisionSizeEntity> repoSize,
         GlobalDataProvider globalDataProvider)
     {
         public async Task<ObservableCollection<SawmillListGroup>> LoadList()
         {
+            var sizes = await repoSize.GetAllAsync();
             var divisions = await repo.Query().Where(d=>d.DivisionType == DivisionType.Sawmill).ToListAsync();
             if (!divisions.Any())
                 return new ObservableCollection<SawmillListGroup>();
@@ -22,20 +24,20 @@ namespace BusinessSharkClient.Logic
                 .ToDictionary(p => p.Id);
 
             var grouped = divisions
-                .GroupBy(s => new { s.City, s.CountryCode })
+                .GroupBy(sw => new { sw.City, sw.CountryCode })
                 .Select(group =>
                 {
-                    var sawmills = group.Select(s =>
+                    var sawmills = group.Select(de =>
                     {
-                        productLookup.TryGetValue(s.ProductDefinitionId, out var productDef);
+                        productLookup.TryGetValue(de.ProductDefinitionId, out var productDef);
 
                         return new SawmillListModel
                         {
-                            Id = s.Id,
-                            Name = s.Name,
+                            Id = de.Id,
+                            Name = de.Name,
                             ProductName = productDef?.Name ?? "Unknown",
                             ProductIcon = productDef?.Icon,
-                            Volume = $"{s.VolumeCapacity}m³"
+                            DivisionSize = $"{sizes.First(sz => sz.Id == de.DivisionSizeId).Size} hectares"
                         };
                     });
 

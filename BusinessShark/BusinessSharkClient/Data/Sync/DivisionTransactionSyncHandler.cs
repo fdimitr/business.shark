@@ -64,7 +64,8 @@ namespace BusinessSharkClient.Data.Sync
                     EmployeeTrainingAmount = dt.EmployeeTrainingAmount,
                     CustomAmount = dt.CustomAmount,
                     AdvertisingCostsAmount = dt.AdvertisingCostsAmount,
-                    ReplenishmentAmount = dt.ReplenishmentAmount,
+                    BusinessFormationAmount = dt.BusinessFormationAmount,
+                    ReplenishmentOfStocksAmount = dt.ReplenishmentOfStocksAmount,
                     QuantityProduced = dt.QuantityProduced,
                     QualityProduced = dt.QualityProduced
                 });

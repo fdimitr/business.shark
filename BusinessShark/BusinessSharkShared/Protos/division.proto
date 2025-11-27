@@ -33,14 +33,13 @@ message DivisionsGrpc {
   string Name = 7;
   google.protobuf.StringValue Description = 8;
   int32 ProductDefinitionId = 9;
-  int32 VolumeCapacity = 10;
-  double ResourceDepositQuality = 11;
-  double RawMaterialReserves = 12;
-  double TechLevel = 13;
-  double PlantingCosts = 14;
-  double RentalCost = 15;
-  double QuantityBonus = 16;
-  double QualityBonus = 17;
+  double ResourceDepositQuality = 10;
+  double RawMaterialReserves = 11;
+  double TechLevel = 12;
+  double PlantingCosts = 13;
+  double RentalCost = 14;
+  double QuantityBonus = 15;
+  double QualityBonus = 16  ;
 }
 
 // Update

@@ -64,7 +64,6 @@ namespace BusinessSharkClient.Data.Sync
                     City = s.City,
                     CompanyId = companyId,
                     ProductDefinitionId = s.ProductDefinitionId,
-                    VolumeCapacity = s.VolumeCapacity,
                     Description = s.Description,
                     ResourceDepositQuality = s.ResourceDepositQuality,
                     RawMaterialReserves = s.RawMaterialReserves,

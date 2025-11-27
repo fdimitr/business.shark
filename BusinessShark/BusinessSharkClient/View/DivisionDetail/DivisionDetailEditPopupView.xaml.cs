@@ -8,6 +8,7 @@ public partial class DivisionDetailEditPopupView : SfPopup
 {
     // Use TaskCompletionSource to await the user's choice
     private TaskCompletionSource<bool>? _tcs;
+    private double _balance;
 
     public static readonly BindableProperty HeaderProperty =
         BindableProperty.Create(nameof(Header), typeof(string), typeof(DivisionDetailEditPopupView));
@@ -36,15 +37,6 @@ public partial class DivisionDetailEditPopupView : SfPopup
         set => SetValue(SizesProperty, value);
     }
 
-    public static readonly BindableProperty SelectedSizeProperty =
-        BindableProperty.Create(nameof(SelectedSize), typeof(int), typeof(DivisionDetailEditPopupView));
-
-    public int SelectedSize
-    {
-        get => (int)GetValue(SelectedSizeProperty);
-        set => SetValue(SelectedSizeProperty, value);
-    }
-
     public static readonly BindableProperty SelectedSizeItemProperty =
         BindableProperty.Create(nameof(SelectedSizeItem), typeof(DivisionSizeEntity), typeof(DivisionDetailEditPopupView));
 
@@ -58,8 +50,9 @@ public partial class DivisionDetailEditPopupView : SfPopup
         InitializeComponent();
     }
 
-    public new async Task<bool> ShowAsync()
+    public new async Task<bool> ShowAsync(double balance)
     {
+        _balance = balance;
         // Reset the previous task if it existed
         _tcs = new TaskCompletionSource<bool>();
 
@@ -74,7 +67,17 @@ public partial class DivisionDetailEditPopupView : SfPopup
     {
         try
         {
-            var result = await DivisionConfirmationPopup.ShowConfirmationAsync();
+            var result = false;
+            if (SelectedSizeItem.ConstructionCost > _balance)
+            {
+                var page = Window?.Page;
+                if (page != null) await page.DisplayAlert("Warning", "Insufficient balance for this operation.", "OK");
+            }
+            else
+            {
+                result = await DivisionConfirmationPopup.ShowConfirmationAsync();
+            }
+
             if (_tcs is { Task.IsCompleted: false })
             {
                 _tcs.TrySetResult(result);
@@ -86,10 +89,7 @@ public partial class DivisionDetailEditPopupView : SfPopup
         {
             // Use the Window property to get the current window and its Page, and null-check before calling DisplayAlert
             var page = Window?.Page;
-            if (page != null)
-            {
-                await page.DisplayAlert("Error", $"An unexpected error occurred: {ex.Message}", "OK");
-            }
+            if (page != null)await page.DisplayAlert("Error", $"An unexpected error occurred: {ex.Message}", "OK");
             // Optionally, handle the case where page is null (e.g., log or ignore)
         }
     }

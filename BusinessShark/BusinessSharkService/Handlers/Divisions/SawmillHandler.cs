@@ -51,25 +51,22 @@ namespace BusinessSharkService.Handlers.Divisions
                 sawmill.Tools.MaintenanceCostsAmount = 0; // Reset after accounting for costs
             }
 
-            sawmill.CurrentTransactions = new DivisionTransaction
-            {
-                DivisionId = sawmill.DivisionId,
-                TransactionDate = WorldContext.CurrentDate,
-                SalesProductsAmount = 0.0,
-                ReplenishmentAmount = sawmill.PlantingCosts,
-                EmployeeSalariesAmount = sawmill.Employees != null ? sawmill.Employees.SalaryPerEmployee * sawmill.Employees.TotalQuantity : 0,
-                MaintenanceCostsAmount = maintenanceCostsAmount,
-                RentalCostsAmount = sawmill.RentalCost,
-                QuantityProduced = quantityProduced,
-                QualityProduced = qualityProduced,
-                EmployeeTrainingAmount = 0.0,
-            };
+            var tran = sawmill.CurrentTransactions;
+            tran.DivisionId = sawmill.DivisionId;
+            tran.TransactionDate = WorldContext.CurrentDate;
+            tran.ReplenishmentOfStocksAmount = sawmill.PlantingCosts;
+            tran.EmployeeSalariesAmount = sawmill.Employees != null
+                ? sawmill.Employees.SalaryPerEmployee * sawmill.Employees.TotalQuantity
+                : 0;
+            tran.MaintenanceCostsAmount = maintenanceCostsAmount;
+            tran.RentalCostsAmount = sawmill.RentalCost;
+            tran.QuantityProduced = quantityProduced;
+            tran.QualityProduced = qualityProduced;
             
             sawmill.DivisionTransactions ??= new List<DivisionTransaction>();
             sawmill.DivisionTransactions.Add(sawmill.CurrentTransactions);
 
             sawmill.PlantingCosts = 0.0; // Reset planting costs after accounting for them
-
         }
 
         /// <summary>

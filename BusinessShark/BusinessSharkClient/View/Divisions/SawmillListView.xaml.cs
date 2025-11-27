@@ -19,7 +19,7 @@ public partial class SawmillListView : ContentView, INotifyPropertyChanged
     [
         new SawmillListGroup("Loading...", "loading.png", new List<SawmillListModel>
         {
-            new SawmillListModel { Name = "Please wait", ProductName = "Loading data...", Volume = "" }
+            new SawmillListModel { Name = "Please wait", ProductName = "Loading data...", DivisionSize = string.Empty}
         })
     ];
 

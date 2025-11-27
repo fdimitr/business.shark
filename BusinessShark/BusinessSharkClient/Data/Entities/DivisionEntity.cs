@@ -28,7 +28,6 @@ namespace BusinessSharkClient.Data.Entities
         [StringLength(30)]
         public required string Name { get; set; }
         public int ProductDefinitionId { get; set; }
-        public int VolumeCapacity { get; set; }
 
         [StringLength(300)]
         public string? Description { get; set; }

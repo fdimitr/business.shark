@@ -30,9 +30,10 @@ message DivisionTransactionsGrpc {
 	double EmployeeTrainingAmount = 11;
 	double CustomAmount = 12;
 	double AdvertisingCostsAmount = 13;
-	double ReplenishmentAmount = 14;
-    int32 QuantityProduced = 15;
-    double QualityProduced = 16;
+	double BusinessFormationAmount = 14;
+	double ReplenishmentOfStocksAmount = 15;
+	int32 QuantityProduced = 16;
+	double QualityProduced = 17;
 }
 
 message DivisionTransactionsResponse {

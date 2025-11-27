@@ -27,7 +27,6 @@ namespace BusinessSharkService.GrpcServices
                     DivisionSizeId = s.DivisionSizeId,
                     CountryCode = s.City != null ? s.City.Country.Code : string.Empty,
                     ProductDefinitionId = s.ProductDefinitionId,
-                    VolumeCapacity = s.DivisionSize?.Size ?? 0,
                     ResourceDepositQuality = s.ResourceDepositQuality,
                     RawMaterialReserves = s.RawMaterialReserves,
                     TechLevel = s.TechLevel,

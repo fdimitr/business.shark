@@ -22,7 +22,8 @@ namespace BusinessSharkClient.Data.Entities
         public double EmployeeTrainingAmount { get; set; }
         public double CustomAmount { get; set; }
         public double AdvertisingCostsAmount { get; set; }
-        public double ReplenishmentAmount { get; set; }
+        public double BusinessFormationAmount { get; set; }
+        public double ReplenishmentOfStocksAmount { get; set; }
         public int QuantityProduced { get; set; }
         public double QualityProduced { get; set; }
 

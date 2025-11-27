@@ -1,5 +1,6 @@
 ﻿using BusinessSharkService.DataAccess;
 using BusinessSharkService.DataAccess.Models.Divisions;
+using BusinessSharkService.DataAccess.Models.Finance;
 using BusinessSharkService.DataAccess.Models.Items;
 using BusinessSharkService.Extensions;
 using BusinessSharkService.Handlers.Interfaces;
@@ -31,15 +32,44 @@ namespace BusinessSharkService.Handlers.Divisions
                 var divisionSize = await DbContext.DivisionSizes.FindAsync(divisionSizeId);
                 if (divisionSize != null)
                 {
+                    // UPDATE Division Size
+                    var prevDivisionId = division.DivisionSizeId;
                     division.DivisionSizeId = divisionSizeId;
 
-                    // Update the output warehouse capacity based on the new division size
+                    // UPDATE warehouses capacity based on the new division size
                     var warehouse = await DbContext.Warehouses.Where(w =>
                         w.DivisionId == divisionId).ToListAsync();
                     foreach (var wh in warehouse)
                     {
                         wh.VolumeCapacity = divisionSize.WarehouseVolume;
-                    }   
+                    }
+
+                    // CALCULATE Company Balance
+                    var amount = DbContext.DivisionSizes.Where(ds => ds.DivisionSizeId > prevDivisionId)
+                        .Sum(ds => ds.ConstructionCost);
+
+                    var company = DbContext.Companies.First(c => c.CompanyId == division.CompanyId);
+                    company.Balance -= amount;
+
+                    // ADD TO Division Transactions
+                    var transaction =
+                        DbContext.DivisionTransactions.FirstOrDefault(dt =>
+                            dt.TransactionDate == WorldContext.CurrentDate);
+
+                    if (transaction != null)
+                    {
+                        transaction.BusinessFormationAmount += amount;
+                    }
+                    else
+                    {
+                        transaction = new DivisionTransaction
+                        {
+                            DivisionId = divisionId,
+                            TransactionDate = WorldContext.CurrentDate,
+                            BusinessFormationAmount = amount
+                        };
+                        DbContext.DivisionTransactions.Add(transaction);
+                    }
                 }
             }
 

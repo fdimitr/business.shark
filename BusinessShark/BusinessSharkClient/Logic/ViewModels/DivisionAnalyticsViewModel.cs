@@ -36,7 +36,8 @@ namespace BusinessSharkClient.Logic.ViewModels
                               dt.EmployeeTrainingAmount +
                               dt.CustomAmount +
                               dt.AdvertisingCostsAmount +
-                              dt.ReplenishmentAmount,
+                              dt.BusinessFormationAmount +
+                              dt.ReplenishmentOfStocksAmount,
                     Profit = dt.SalesProductsAmount -
                              (dt.PurchasedProductsAmount +
                               dt.TransportCostsAmount +
@@ -47,7 +48,8 @@ namespace BusinessSharkClient.Logic.ViewModels
                               dt.EmployeeTrainingAmount +
                               dt.CustomAmount +
                               dt.AdvertisingCostsAmount +
-                              dt.ReplenishmentAmount),
+                              dt.BusinessFormationAmount + 
+                              dt.ReplenishmentOfStocksAmount),
                     Quality = dt.QualityProduced,
                     Quantity = dt.QuantityProduced
                 });

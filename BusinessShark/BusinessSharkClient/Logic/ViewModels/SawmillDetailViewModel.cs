@@ -57,7 +57,7 @@ namespace BusinessSharkClient.Logic.ViewModels
         private string? countryFlag;
 
         [ObservableProperty]
-        private int volumeCapacity;
+        private int divisionSize;
 
         [ObservableProperty]
         private double techLevel;
@@ -126,9 +126,15 @@ namespace BusinessSharkClient.Logic.ViewModels
             Description = response.Description;
             City = response.City;
             CountryFlag = $"{response.CountryCode.ToLowerInvariant()}.png";
-            VolumeCapacity = response.VolumeCapacity;
             TechLevel = response.TechLevel;
             ResourceDepositQuality = response.ResourceDepositQuality;
+
+            // SIZE
+            var sz = SizeViewModel.Sizes.FirstOrDefault(s => s.Id == DivisionSizeId);
+            if (sz != null)
+            {
+                DivisionSize = sz.Size;
+            }
 
             if (productDefinition != null)
             {
@@ -165,10 +171,11 @@ namespace BusinessSharkClient.Logic.ViewModels
         {
             var result = await _sawmillProvider.UpdateDivisionAsync(DivisionId, Name!, DivisionSizeId);
 
-            var size = SizeViewModel.Sizes.FirstOrDefault(s => s.Id == DivisionSizeId);
-            if (size != null)
+            var sz = SizeViewModel.Sizes.FirstOrDefault(s => s.Id == DivisionSizeId);
+            if (sz != null)
             {
-                result &= await _warehouseProvider.UpdatedCapacityAsync(DivisionId, size.WarehouseVolume);
+                DivisionSize = sz.WarehouseVolume;
+                result &= await _warehouseProvider.UpdatedCapacityAsync(DivisionId, sz.WarehouseVolume);
             }
 
             return result;

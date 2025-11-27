@@ -64,7 +64,6 @@
                                     ItemsSource="{Binding Path=Sizes, Source={x:Reference SfPopup}}"
                                     DisplayMemberPath="SelectedValue"
                                     TextMemberPath="SelectedValue"
-                                    SelectedValue="{Binding Path=SelectedSize, Source={x:Reference SfPopup}}"
                                     SelectedItem="{Binding Path=SelectedSizeItem, Source={x:Reference SfPopup}}"
                                     SelectedValuePath="DivisionSizeId">
                     <editors:SfComboBox.DropDownButtonSettings>

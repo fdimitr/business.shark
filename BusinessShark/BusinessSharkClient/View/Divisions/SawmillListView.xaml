@@ -38,7 +38,7 @@
                                    VerticalOptions="Center"
                                    HorizontalTextAlignment="Start"/>
                             <!-- Volume -->
-                            <Label Text="{Binding Volume, StringFormat='Volume: {0}'}"
+                            <Label Text="{Binding DivisionSize, StringFormat='Size: {0}'}"
                                    FontSize="14"
                                    VerticalOptions="Center"
                                    HorizontalTextAlignment="Start"

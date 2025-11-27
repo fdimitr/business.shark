@@ -21,8 +21,8 @@ namespace BusinessSharkClient.Logic.ViewModels
         public double CustomAmount { get; set; }
         public double AdvertisingCostsAmount { get; set; }
 
-        // Сost of Replenishment of Raw Materials
-        public double ReplenishmentAmount { get; set; }
+        public double BusinessFormationAmount { get; set; }
+        public double ReplenishmentOfStocksAmount { get; set; }
 
         // Production statistics
         public int QuantityProduced { get; set; }
