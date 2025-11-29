@@ -94,7 +94,6 @@ public partial class DivisionDetailEditPopupView : SfPopup
         }
     }
 
-
     private void OnCancelClicked(object sender, EventArgs e)
     {
         // Просто закрываем

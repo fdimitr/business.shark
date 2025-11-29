@@ -39,11 +39,7 @@ namespace BusinessSharkService.DataAccess.Models
 
         private double CalculateEfficiency()
         {
-            if (MaxQuantity <= 0) return 0;
-
-            var quantityFactor = Math.Min((double)TotalQuantity / MaxQuantity, 1d); // shortage only
-            var wearFactor = 1 - Clamp01(WearCoefficient); // ensure bounds
-            return quantityFactor * wearFactor;
+            return 1 - Clamp01(WearCoefficient); // ensure bounds
         }
 
         private static double Clamp01(double v) => v < 0 ? 0 : (v > 1 ? 1 : v);

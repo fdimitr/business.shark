@@ -20,7 +20,12 @@ namespace BusinessSharkService.DataAccess.Models
         public double SkillLevel { get; set; } = 1;
 
         public double SalaryPerEmployee { get; set; }
-        public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 
-        }
+        // Training
+        public int TrainingDays { get; set; }
+        public double TrainingCostPerDay { get; set; }
+        public double TrainingQualificationPerDay { get; set; }
+
+        public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+    }
 }

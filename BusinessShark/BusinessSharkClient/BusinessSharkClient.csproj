@@ -114,6 +114,9 @@
 	  <Compile Update="Pages\WorldPage.xaml.cs">
 	    <DependentUpon>WorldPage.xaml</DependentUpon>
 	  </Compile>
+	  <Compile Update="View\DivisionDetail\EmployeeEditPopupView.xaml.cs">
+	    <DependentUpon>EmployeeEditPopupView.xaml</DependentUpon>
+	  </Compile>
 	</ItemGroup>
 
 	<ItemGroup>
@@ -145,6 +148,9 @@
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
 	  <MauiXaml Update="View\DivisionDetail\DivisionDetailEditPopupView.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
+	  <MauiXaml Update="View\DivisionDetail\EmployeeEditPopupView.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
 	  <MauiXaml Update="View\Divisions\FactoryListView.xaml">

@@ -22,6 +22,7 @@ namespace BusinessSharkService.GrpcServices
                     CountryId = c.CountryId,
                     Population = c.Population,
                     AverageSalary = c.AverageSalary,
+                    AverageQualification = c.AverageQualification,
                     BaseLandPrice = c.BaseLandPrice,
                     LandTax = c.LandTax,
                     WealthLevel = c.WealthLevel,

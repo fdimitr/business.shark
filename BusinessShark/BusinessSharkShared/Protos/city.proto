@@ -20,10 +20,11 @@ message CityGrpc {
   int32 CountryId = 3;
   double Population = 4;
   double AverageSalary = 5;	
-  double BaseLandPrice = 6;
-  double LandTax = 7;
-  int32 WealthLevel = 8;
-  int32 Happiness = 9;
+  double AverageQualification = 6;
+  double BaseLandPrice = 7;
+  double LandTax = 8;
+  int32 WealthLevel = 9;
+  int32 Happiness = 10;
 }
 
 message CitySyncResponse {

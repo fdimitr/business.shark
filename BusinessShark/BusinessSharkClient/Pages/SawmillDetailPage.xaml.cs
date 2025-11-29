@@ -156,4 +156,31 @@ public partial class SawmillDetailPage : ContentPage
             await DisplayAlert("Error", $"An unexpected error occurred: {ex.Message}", "OK");
         }
     }
+
+    private async void EmployeesEdit_OnClicked(object? sender, EventArgs e)
+    {
+        try
+        {
+            EmployeesPopup.EmployeeQuantity = SawmillDetail.EmployeeCount;
+            EmployeesPopup.MaxEmployeeQuantity = SawmillDetail.MaxEmployeeCount;
+            EmployeesPopup.EmployeeQualification = SawmillDetail.Qualification;
+            EmployeesPopup.CityEmployeeQualification = SawmillDetail.CityEmployeeQualification;
+            EmployeesPopup.EmployeeSalary = SawmillDetail.Salary;
+            EmployeesPopup.CityEmployeeSalary = SawmillDetail.CityEmployeeSalary;
+
+            //Training
+            EmployeesPopup.TrainingCostPerDay = SawmillDetail.TrainingCostPerDay;
+            EmployeesPopup.Refresh();
+
+            // Show Popup
+            if (await EmployeesPopup.ShowAsync(SawmillDetail.TrainingDays))
+            {
+
+            }
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert("Error", $"An unexpected error occurred: {ex.Message}", "OK");
+        }
+    }
 }

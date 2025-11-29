@@ -22,7 +22,10 @@ namespace BusinessSharkService.GrpcServices
                     EmployeesId = e.EmployeesId,
                     TotalQuantity = e.TotalQuantity,
                     SkillLevel = e.SkillLevel,
-                    Salary = e.SalaryPerEmployee
+                    Salary = e.SalaryPerEmployee,
+                    TrainingDays = e.TrainingDays,
+                    TrainingCostPerDay = e.TrainingCostPerDay,
+                    TrainingQualificationPerDay = e.TrainingQualificationPerDay
                 }));
                 response.UpdatedAt = Timestamp.FromDateTime(employees.Max(e=>e.UpdatedAt));
             }

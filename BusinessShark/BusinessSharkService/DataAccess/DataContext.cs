@@ -11,7 +11,7 @@ using Newtonsoft.Json;
 
 namespace BusinessSharkService.DataAccess
 {
-    public sealed class DataContext : DbContext
+    public class DataContext : DbContext
     {
         public DbSet<DivisionSize> DivisionSizes { get; set; }
         public DbSet<Country> Countries { get; set; }
@@ -37,11 +37,13 @@ namespace BusinessSharkService.DataAccess
 
         public DataContext()
         {
+            // ReSharper disable once VirtualMemberCallInConstructor
             Database.Migrate();
         }
 
         public DataContext(DbContextOptions<DataContext> options) : base(options)
         {
+            // ReSharper disable once VirtualMemberCallInConstructor
             Database.EnsureCreated();
         }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -159,7 +161,9 @@ namespace BusinessSharkService.DataAccess
                     CountryId = 1,
                     Country = null!,
                     Population = 1500000,
-                    AverageSalary = 1300.0
+                    AverageSalary = 1300.0,
+                    AverageQualification = 5.0
+
                 });
                 modelBuilder.Entity<City>().HasData(new City
                 {
@@ -168,7 +172,8 @@ namespace BusinessSharkService.DataAccess
                     CountryId = 1,
                     Country = null!,
                     Population = 3000000,
-                    AverageSalary = 1500.0
+                    AverageSalary = 1500.0,
+                    AverageQualification = 6.0
                 });
                 modelBuilder.Entity<City>().HasData(new City
                 {
@@ -177,7 +182,8 @@ namespace BusinessSharkService.DataAccess
                     CountryId = 1,
                     Country = null!,
                     Population = 800000,
-                    AverageSalary = 1200.0
+                    AverageSalary = 1200.0,
+                    AverageQualification = 4.5
                 });
                 modelBuilder.Entity<City>().HasData(new City
                 {
@@ -186,7 +192,8 @@ namespace BusinessSharkService.DataAccess
                     CountryId = 2,
                     Country = null!,
                     Population = 800000,
-                    AverageSalary = 2000.0
+                    AverageSalary = 2000.0,
+                    AverageQualification = 6.5
                 });
 
                 modelBuilder.Entity<DivisionSize>().HasData(
@@ -195,7 +202,7 @@ namespace BusinessSharkService.DataAccess
                         DivisionSizeId = 1, 
                         DivisionTypeId = (int)DivisionType.Sawmill, 
                         Size = 10,
-                        WarehouseVolume = 1000,
+                        WarehouseVolume = 1500,
                         ConstructionCost = 700000, 
                         MaxEmployeesQuantity = 6, 
                         MaxToolsQuantity = 3
@@ -205,7 +212,7 @@ namespace BusinessSharkService.DataAccess
                         DivisionSizeId = 2, 
                         DivisionTypeId = (int)DivisionType.Sawmill, 
                         Size = 50,
-                        WarehouseVolume = 5000,
+                        WarehouseVolume = 7500,
                         ConstructionCost = 3500000, 
                         MaxEmployeesQuantity = 10, 
                         MaxToolsQuantity = 5
@@ -215,7 +222,7 @@ namespace BusinessSharkService.DataAccess
                         DivisionSizeId = 3, 
                         DivisionTypeId = (int)DivisionType.Sawmill, 
                         Size = 100,
-                        WarehouseVolume = 10000,
+                        WarehouseVolume = 15000,
                         ConstructionCost = 7000000, 
                         MaxEmployeesQuantity = 20, 
                         MaxToolsQuantity = 10
@@ -225,7 +232,7 @@ namespace BusinessSharkService.DataAccess
                         DivisionSizeId = 4, 
                         DivisionTypeId = (int)DivisionType.Sawmill, 
                         Size = 500,
-                        WarehouseVolume = 50000,
+                        WarehouseVolume = 75000,
                         ConstructionCost = 35000000,
                         MaxEmployeesQuantity = 100, 
                         MaxToolsQuantity = 50
@@ -235,9 +242,9 @@ namespace BusinessSharkService.DataAccess
                         DivisionSizeId = 5, 
                         DivisionTypeId = (int)DivisionType.Sawmill,
                         Size = 1000,
-                        WarehouseVolume = 10000,
+                        WarehouseVolume = 150000,
                         ConstructionCost = 70000000,
-                        MaxEmployeesQuantity = 200,
+                        MaxEmployeesQuantity = 150,
                         MaxToolsQuantity = 100
                     },
                     new DivisionSize
@@ -247,8 +254,8 @@ namespace BusinessSharkService.DataAccess
                         Size = 2000,
                         WarehouseVolume = 200000,
                         ConstructionCost = 140000000,
-                        MaxEmployeesQuantity = 400,
-                        MaxToolsQuantity = 200
+                        MaxEmployeesQuantity = 200,
+                        MaxToolsQuantity = 150
                     }
                 );
 

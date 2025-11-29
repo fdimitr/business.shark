@@ -51,7 +51,7 @@ namespace BusinessSharkClient.Logic.ViewModels
         private string? description;
 
         [ObservableProperty]
-        private string? city;
+        private string? cityName;
 
         [ObservableProperty]
         private string? countryFlag;
@@ -82,16 +82,13 @@ namespace BusinessSharkClient.Logic.ViewModels
         private double qualityBonus;
 
         [ObservableProperty]
-        private int workerCount;
+        private int employeeCount;
 
         [ObservableProperty]
         private double qualification;
 
         [ObservableProperty]
         private double salary;
-
-        [ObservableProperty]
-        private double trainingProgress;
 
         [ObservableProperty]
         private int equipmentCount;
@@ -109,6 +106,13 @@ namespace BusinessSharkClient.Logic.ViewModels
 
         public int DivisionSizeId { get; set; }
 
+        internal int MaxEmployeeCount { get; set; }
+        internal double CityEmployeeSalary { get; set; }
+        internal double CityEmployeeQualification { get; set; }
+        internal int TrainingDays { get; set; }
+        internal double TrainingCostPerDay { get; set; }
+        internal double TrainingQualificationPerDay { get; set; }
+
 
         internal async Task LoadAsync(int divisionId)
         {
@@ -124,7 +128,7 @@ namespace BusinessSharkClient.Logic.ViewModels
             DivisionSizeId = response.DivisionSizeId;
             Name = response.Name;
             Description = response.Description;
-            City = response.City;
+            CityName = response.City;
             CountryFlag = $"{response.CountryCode.ToLowerInvariant()}.png";
             TechLevel = response.TechLevel;
             ResourceDepositQuality = response.ResourceDepositQuality;
@@ -134,6 +138,8 @@ namespace BusinessSharkClient.Logic.ViewModels
             if (sz != null)
             {
                 DivisionSize = sz.Size;
+
+                MaxEmployeeCount = sz.MaxEmployeesQuantity;
             }
 
             if (productDefinition != null)
@@ -154,10 +160,12 @@ namespace BusinessSharkClient.Logic.ViewModels
 
             // Employee
             var employees = await _employeesProvider.LoadAsync(divisionId);
-            WorkerCount = employees.TotalQuantity;
+            EmployeeCount = employees.TotalQuantity;
             Qualification = employees.SkillLevel;
             Salary = employees.Salary;
-            TrainingProgress = 0;
+            TrainingCostPerDay = employees.TrainingCostPerDay;
+            TrainingQualificationPerDay = employees.TrainingQualificationPerDay;
+            TrainingDays = employees.TrainingDays;
 
             // Equipment
             var tools = await _toolsProvider.LoadAsync(divisionId);
@@ -165,6 +173,14 @@ namespace BusinessSharkClient.Logic.ViewModels
             EquipmentTechLevel = tools.TechLevel;
             Wear = tools.Wear;
             Efficiency = tools.Efficiency;
+
+            // City Info
+            var city = _globalDataProvider.Cities.FirstOrDefault(c => c.Name == response.City);
+            if (city != null)
+            {
+                CityEmployeeSalary = city.AverageSalary;
+                CityEmployeeQualification = city.AverageQualification;
+            }
         }
 
         internal async Task<bool> UpdateDivisionAsync()

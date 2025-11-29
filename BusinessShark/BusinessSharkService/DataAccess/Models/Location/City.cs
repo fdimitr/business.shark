@@ -30,6 +30,7 @@ namespace BusinessSharkService.DataAccess.Models.Location
         public int Population { get; set; } = 0;
 
         public double AverageSalary { get; set; } = 0;
+        public double AverageQualification { get; set; } = 0;
 
         [Comment("Base Land price in the city")]
         public int BaseLandPrice { get; set; } = 0;

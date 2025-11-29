@@ -17,6 +17,7 @@ namespace BusinessSharkClient.Data.Entities
         public int CountryId { get; set; }
         public double Population { get; set; }
         public double AverageSalary { get; set; }
+        public double AverageQualification { get; set; }
         public double BaseLandPrice { get; set; }
         public double LandTax { get; set; }
         public int WealthLevel { get; set; }

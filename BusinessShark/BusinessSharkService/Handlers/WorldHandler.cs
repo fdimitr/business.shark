@@ -45,12 +45,13 @@ namespace BusinessSharkService.Handlers
                 foreach (var city in country.Cities)
                 {
                     city.Divisions = await _dbContext.Divisions
-                        .Where(s => s.CityId == city.CityId)
-                        .Include(s => s.Warehouses!)
+                        .Where(d => d.CityId == city.CityId)
+                        .Include(d => d.Warehouses!)
                           .ThenInclude(w => w.Products)
-                        .Include(s => s.DeliveryRoutes)
-                        .Include(f => f.Employees)
-                        .Include(f => f.Tools)
+                        .Include(d => d.DeliveryRoutes)
+                        .Include(d => d.Employees)
+                        .Include(d => d.Tools)
+                        .Include(d => d.DivisionSize)
                         .ToListAsync();
                 }
             }

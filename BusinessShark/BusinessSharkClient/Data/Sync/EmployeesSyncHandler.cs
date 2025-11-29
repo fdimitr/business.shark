@@ -56,7 +56,10 @@ namespace BusinessSharkClient.Data.Sync
                     DivisionId = e.DivisionId,
                     Salary = e.Salary,
                     SkillLevel = e.SkillLevel,
-                    TotalQuantity = e.TotalQuantity
+                    TotalQuantity = e.TotalQuantity,
+                    TrainingCostPerDay = e.TrainingCostPerDay,
+                    TrainingDays = e.TrainingDays,
+                    TrainingQualificationPerDay = e.TrainingQualificationPerDay
                 });
 
                 await repo.UpsertRangeAsync(upserts, token);

@@ -72,18 +72,18 @@
     {
       "ToolsId": "1",
       "DivisionId": "1",
-      "TechLevel": "25",
+      "TechLevel": "15",
       "TotalQuantity": "5",
-      "MaxQuantity": "5",
+      "MaxQuantity": "10",
       "WearCoefficient": "0.0",
-      "WarrantyDays":  "5",
+      "WarrantyDays":  "5"
     },
     {
       "ToolsId": "2",
       "DivisionId": "2",
       "TechLevel": "5",
       "TotalQuantity": "3",
-      "MaxQuantity": "5",
+      "MaxQuantity": "10",
       "WearCoefficient": "0.0",
       "WarrantyDays": "7"
     }

@@ -96,7 +96,7 @@
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Row="2" Grid.Column="1">
                             <HorizontalStackLayout Spacing="6" HorizontalOptions="End">
-                                <Label Text="{Binding City}" Style="{StaticResource FieldValueStyle}" />
+                                <Label Text="{Binding CityName}" Style="{StaticResource FieldValueStyle}" />
                                 <Image Source="{Binding CountryFlag}" HeightRequest="18" WidthRequest="14" />
                             </HorizontalStackLayout>
                             <GraphicsView Style="{StaticResource DottedLineStyle}" />
@@ -205,12 +205,18 @@
                 <Border Style="{StaticResource SectionBorderStyle}">
                     <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="*,Auto">
                         <Label Text="Employees" Style="{StaticResource SectionTitleStyle}" Grid.ColumnSpan="2" />
-                        <Image Source="icon_edit.png"
-                               Grid.Row="0" Grid.Column="1"
-                               HeightRequest="20"
-                               WidthRequest="20"
-                               HorizontalOptions="End"
-                               BackgroundColor="Transparent"/>
+                        <ImageButton Source="icon_edit.png"
+                                     Style ="{StaticResource LiteImageButton}"
+                                     Grid.Row="0" Grid.Column="2"
+                                     HeightRequest="20"
+                                     WidthRequest="20"
+                                     HorizontalOptions="End"
+                                     BackgroundColor="Transparent"
+                                     Clicked="EmployeesEdit_OnClicked"/>
+
+                        <view:EmployeeEditPopupView x:Name="EmployeesPopup"
+                                                          Header="Edit Employees">
+                        </view:EmployeeEditPopupView>
 
                         <!-- Quantity -->
                         <VerticalStackLayout Grid.Row="1" Grid.Column="0">
@@ -218,7 +224,7 @@
                             <GraphicsView Style="{StaticResource DottedLineStyle}" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Row="1" Grid.Column="1">
-                            <Label Text="{Binding WorkerCount}" Style="{StaticResource FieldValueStyle}" />
+                            <Label Text="{Binding EmployeeCount}" Style="{StaticResource FieldValueStyle}" />
                             <GraphicsView Style="{StaticResource DottedLineStyle}" />
                         </VerticalStackLayout>
 

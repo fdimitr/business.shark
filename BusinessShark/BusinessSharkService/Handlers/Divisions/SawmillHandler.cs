@@ -51,6 +51,18 @@ namespace BusinessSharkService.Handlers.Divisions
                 sawmill.Tools.MaintenanceCostsAmount = 0; // Reset after accounting for costs
             }
 
+            sawmill.DivisionTransactions ??= new List<DivisionTransaction>();
+            var currentTransaction = sawmill.DivisionTransactions.FirstOrDefault(dt=>dt.TransactionDate == WorldContext.CurrentDate);
+            if (currentTransaction == null)
+            {
+                sawmill.CurrentTransactions = new DivisionTransaction();
+                sawmill.DivisionTransactions.Add(sawmill.CurrentTransactions);
+            }
+            else
+            {
+                sawmill.CurrentTransactions = currentTransaction;
+            }
+
             var tran = sawmill.CurrentTransactions;
             tran.DivisionId = sawmill.DivisionId;
             tran.TransactionDate = WorldContext.CurrentDate;
@@ -63,9 +75,6 @@ namespace BusinessSharkService.Handlers.Divisions
             tran.QuantityProduced = quantityProduced;
             tran.QualityProduced = qualityProduced;
             
-            sawmill.DivisionTransactions ??= new List<DivisionTransaction>();
-            sawmill.DivisionTransactions.Add(sawmill.CurrentTransactions);
-
             sawmill.PlantingCosts = 0.0; // Reset planting costs after accounting for them
         }
 
@@ -194,7 +203,7 @@ namespace BusinessSharkService.Handlers.Divisions
 
             // Adjust quality by tools efficiency
             // the impact is reduced by half compared to the quantity calculation
-            return quality * (1 - sawmill.Tools.Efficiency) / 2;
+            return quality * ((1 - sawmill.Tools.Efficiency) / 2 + sawmill.Tools.Efficiency);
         }
 
         internal static double CalculateProductionQuantity(Sawmill sawmill)
@@ -204,16 +213,22 @@ namespace BusinessSharkService.Handlers.Divisions
             {
                 return 0;
             }
+            if (sawmill.DivisionSize is null) return 0;
 
-            // Calculate quantity based on tech level, tools, and employee skill
-            var quantity = sawmill.TechLevel * itemDef.TechImpactQuantity +
+            // Calculate base quantity based on the accessible tools and employees
+            var employeePerTool = sawmill.DivisionSize.MaxEmployeesQuantity / sawmill.DivisionSize.MaxToolsQuantity;
+            // Determine how many tools can be effectively used given the number of employees
+            var accessibleTools = (double)Math.Min(sawmill.DivisionSize.MaxToolsQuantity, Math.Truncate((decimal)sawmill.Employees.TotalQuantity / employeePerTool));
+
+            // Calculate quantity coefficient based on tech level, tools, and employee skill
+            var quantityCoefficient = sawmill.TechLevel * itemDef.TechImpactQuantity +
                 sawmill.Tools.TechLevel * itemDef.ToolImpactQuantity +
                 sawmill.Employees.SkillLevel * itemDef.WorkerImpactQuantity;
 
             // Adjust quantity by tools efficiency
-            quantity *= sawmill.Tools.Efficiency;
+            quantityCoefficient = quantityCoefficient / 2 * sawmill.Tools.Efficiency;
 
-            return itemDef.BaseProductionCount * quantity;
+            return itemDef.BaseProductionCount * quantityCoefficient * accessibleTools;
         }
     }
 }
