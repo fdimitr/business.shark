@@ -2,7 +2,6 @@
 using System.Diagnostics;
 using BusinessSharkService.DataAccess;
 using BusinessSharkService.DataAccess.Models.Finance;
-using BusinessSharkService.Handlers.Context;
 using BusinessSharkService.Handlers.Interfaces;
 using BusinessSharkService.Handlers.Location;
 using Microsoft.EntityFrameworkCore;
@@ -40,6 +39,9 @@ namespace BusinessSharkService.Handlers
 
         public async Task LoadCalculationData()
         {
+            // Clear the change tracker to avoid tracking issues
+            _dbContext.ChangeTracker.Clear();
+
             foreach (var country in _worldContext.Countries)
             {
                 foreach (var city in country.Cities)
@@ -53,6 +55,16 @@ namespace BusinessSharkService.Handlers
                         .Include(d => d.Tools)
                         .Include(d => d.DivisionSize)
                         .ToListAsync();
+
+                    // Load the most recent DivisionTransaction for each Division
+                    foreach (var d in city.Divisions)
+                    {
+                        d.DivisionTransactions = await _dbContext.DivisionTransactions
+                            .Where(t => t.DivisionId == d.DivisionId)
+                            .OrderByDescending(t => t.TransactionDate)
+                            .Take(1)
+                            .ToListAsync();
+                    }
                 }
             }
         }
@@ -86,8 +98,12 @@ namespace BusinessSharkService.Handlers
                     await SaveCalculationData();
                 }
 
-                _dbContext.Worlds.First().CurrentDate = _worldContext.CurrentDate;
-                _logger.LogInformation("Calculation completed in {ElapsedMilliseconds} ms", stopwatch.ElapsedMilliseconds);
+                _logger.LogInformation("Calculation completed in {ElapsedMilliseconds} ms",
+                    stopwatch.ElapsedMilliseconds);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, ex.Message);
             }
             finally
             {

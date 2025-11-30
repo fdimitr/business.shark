@@ -12,6 +12,7 @@ namespace BusinessSharkClient.Data.Entities
         public int DivisionId { get; set; }
         public int TotalQuantity { get; set; }
         public double SkillLevel { get; set; }
+        public double Qualification { get; set; }
         public double Salary { get; set; }
         public int TrainingDays { get; set; }
         public double TrainingCostPerDay { get; set; }

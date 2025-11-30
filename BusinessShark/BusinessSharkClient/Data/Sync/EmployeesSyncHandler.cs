@@ -56,6 +56,7 @@ namespace BusinessSharkClient.Data.Sync
                     DivisionId = e.DivisionId,
                     Salary = e.Salary,
                     SkillLevel = e.SkillLevel,
+                    Qualification = e.Qualification,
                     TotalQuantity = e.TotalQuantity,
                     TrainingCostPerDay = e.TrainingCostPerDay,
                     TrainingDays = e.TrainingDays,

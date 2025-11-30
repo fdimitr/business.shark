@@ -161,7 +161,7 @@ namespace BusinessSharkService.DataAccess
                     CountryId = 1,
                     Country = null!,
                     Population = 1500000,
-                    AverageSalary = 1300.0,
+                    AverageSalary = 150.0,
                     AverageQualification = 5.0
 
                 });
@@ -172,7 +172,7 @@ namespace BusinessSharkService.DataAccess
                     CountryId = 1,
                     Country = null!,
                     Population = 3000000,
-                    AverageSalary = 1500.0,
+                    AverageSalary = 160.0,
                     AverageQualification = 6.0
                 });
                 modelBuilder.Entity<City>().HasData(new City
@@ -182,7 +182,7 @@ namespace BusinessSharkService.DataAccess
                     CountryId = 1,
                     Country = null!,
                     Population = 800000,
-                    AverageSalary = 1200.0,
+                    AverageSalary = 120.0,
                     AverageQualification = 4.5
                 });
                 modelBuilder.Entity<City>().HasData(new City
@@ -192,7 +192,7 @@ namespace BusinessSharkService.DataAccess
                     CountryId = 2,
                     Country = null!,
                     Population = 800000,
-                    AverageSalary = 2000.0,
+                    AverageSalary = 200.0,
                     AverageQualification = 6.5
                 });
 

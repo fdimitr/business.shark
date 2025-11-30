@@ -13,10 +13,10 @@
                 <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <converters:AmountToColorConverter x:Key="AmountToColorConverter" />
+            <converters:EfficiencyToColorConverter x:Key="EfficiencyToColorConverter" />
             <converters:NumberWithSpacesConverter x:Key="NumberWithSpacesConverter" />
             <converters:SectionToColorConverter x:Key="SectionToColorConverter" />
-            <ControlTemplate x:Key="PageWithStatusBar"
-                             xmlns:local="clr-namespace:BusinessSharkClient">
+            <ControlTemplate x:Key="PageWithStatusBar">
                 <Grid RowDefinitions="*,Auto">
                     <ContentPresenter Grid.Row="0" Loaded="OnLoad" />
                     <Border Grid.Row="1"

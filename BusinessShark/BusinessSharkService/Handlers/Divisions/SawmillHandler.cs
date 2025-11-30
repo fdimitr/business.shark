@@ -52,7 +52,7 @@ namespace BusinessSharkService.Handlers.Divisions
             }
 
             sawmill.DivisionTransactions ??= new List<DivisionTransaction>();
-            var currentTransaction = sawmill.DivisionTransactions.FirstOrDefault(dt=>dt.TransactionDate == WorldContext.CurrentDate);
+            var currentTransaction = sawmill.DivisionTransactions.FirstOrDefault(dt=>dt.TransactionDate.Date == WorldContext.CurrentDate.Date);
             if (currentTransaction == null)
             {
                 sawmill.CurrentTransactions = new DivisionTransaction();
@@ -199,7 +199,7 @@ namespace BusinessSharkService.Handlers.Divisions
             var quality = sawmill.ResourceDepositQuality *
                 (sawmill.TechLevel * itemDef.TechImpactQuality +
                 sawmill.Tools!.TechLevel * itemDef.ToolImpactQuality +
-                sawmill.Employees!.SkillLevel * itemDef.WorkerImpactQuality);
+                sawmill.Employees!.Qualification * itemDef.WorkerImpactQuality);
 
             // Adjust quality by tools efficiency
             // the impact is reduced by half compared to the quantity calculation
@@ -223,7 +223,7 @@ namespace BusinessSharkService.Handlers.Divisions
             // Calculate quantity coefficient based on tech level, tools, and employee skill
             var quantityCoefficient = sawmill.TechLevel * itemDef.TechImpactQuantity +
                 sawmill.Tools.TechLevel * itemDef.ToolImpactQuantity +
-                sawmill.Employees.SkillLevel * itemDef.WorkerImpactQuantity;
+                sawmill.Employees.Qualification * itemDef.WorkerImpactQuantity;
 
             // Adjust quantity by tools efficiency
             quantityCoefficient = quantityCoefficient / 2 * sawmill.Tools.Efficiency;

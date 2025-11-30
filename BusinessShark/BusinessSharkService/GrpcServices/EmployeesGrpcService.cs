@@ -22,6 +22,7 @@ namespace BusinessSharkService.GrpcServices
                     EmployeesId = e.EmployeesId,
                     TotalQuantity = e.TotalQuantity,
                     SkillLevel = e.SkillLevel,
+                    Qualification = e.Qualification,
                     Salary = e.SalaryPerEmployee,
                     TrainingDays = e.TrainingDays,
                     TrainingCostPerDay = e.TrainingCostPerDay,

@@ -93,6 +93,7 @@
       "EmployeesId": "1",
       "DivisionId": "1",
       "SkillLevel": "3",
+      "Qualification": "3",
       "SalaryPerEmployee": "150",
       "TotalQuantity": "5"
     },
@@ -100,6 +101,7 @@
       "EmployeesId": "2",
       "DivisionId": "2",
       "SkillLevel": "4",
+      "Qualification": "4",
       "SalaryPerEmployee": "400",
       "TotalQuantity": "3"
     }

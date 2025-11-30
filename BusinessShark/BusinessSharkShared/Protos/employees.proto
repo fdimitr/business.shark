@@ -20,10 +20,11 @@ message EmployeesGrpc {
   int32 DivisionId = 2;
   int32 TotalQuantity = 3;
   double SkillLevel = 4;
-  double Salary = 5;
-  int32 TrainingDays = 6;
-  double TrainingCostPerDay = 7;
-  double TrainingQualificationPerDay = 8;
+  double Qualification = 5;
+  double Salary = 6;
+  int32 TrainingDays = 7;
+  double TrainingCostPerDay = 8;
+  double TrainingQualificationPerDay = 9;
 }
 
 message EmployeesSyncResponse {

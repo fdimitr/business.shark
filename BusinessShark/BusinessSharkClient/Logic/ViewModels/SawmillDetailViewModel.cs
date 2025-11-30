@@ -82,16 +82,19 @@ namespace BusinessSharkClient.Logic.ViewModels
         private double qualityBonus;
 
         [ObservableProperty]
-        private int employeeCount;
+        private string employeesQuantityView;
+        public int EmployeesQuantity { get; set; }
 
         [ObservableProperty]
         private double qualification;
+        public double EmployeeSkillLevel { get; set; }
 
         [ObservableProperty]
         private double salary;
 
         [ObservableProperty]
-        private int equipmentCount;
+        private string toolsQuantityView;
+        public int ToolsQuantity { get; set; }
 
         [ObservableProperty]
         private double equipmentTechLevel;
@@ -109,12 +112,14 @@ namespace BusinessSharkClient.Logic.ViewModels
         internal int MaxEmployeeCount { get; set; }
         internal double CityEmployeeSalary { get; set; }
         internal double CityEmployeeQualification { get; set; }
-        internal int TrainingDays { get; set; }
+
+        [ObservableProperty] 
+        private int trainingDays;
+
         internal double TrainingCostPerDay { get; set; }
         internal double TrainingQualificationPerDay { get; set; }
 
-
-        internal async Task LoadAsync(int divisionId)
+        internal async Task<Tuple<bool, string?>> LoadAsync(int divisionId)
         {
             var response = await _sawmillProvider.LoadDetail(divisionId);
 
@@ -135,7 +140,11 @@ namespace BusinessSharkClient.Logic.ViewModels
 
             // SIZE
             var sz = SizeViewModel.Sizes.FirstOrDefault(s => s.Id == DivisionSizeId);
-            if (sz != null)
+            if (sz == null)
+            {
+                return new Tuple<bool, string>(false, $"Not found division size by {DivisionSizeId}");
+            }
+            else
             {
                 DivisionSize = sz.Size;
 
@@ -160,16 +169,23 @@ namespace BusinessSharkClient.Logic.ViewModels
 
             // Employee
             var employees = await _employeesProvider.LoadAsync(divisionId);
-            EmployeeCount = employees.TotalQuantity;
-            Qualification = employees.SkillLevel;
+            EmployeesQuantity = employees.TotalQuantity;
+            EmployeesQuantityView = $"{employees.TotalQuantity}  max({sz.MaxEmployeesQuantity})";
+
+            Qualification = employees.Qualification;
+            EmployeeSkillLevel = employees.SkillLevel;
+
             Salary = employees.Salary;
             TrainingCostPerDay = employees.TrainingCostPerDay;
             TrainingQualificationPerDay = employees.TrainingQualificationPerDay;
             TrainingDays = employees.TrainingDays;
 
+
             // Equipment
             var tools = await _toolsProvider.LoadAsync(divisionId);
-            EquipmentCount = tools.Quantity;
+            ToolsQuantity = tools.Quantity;
+            ToolsQuantityView = $"{tools.Quantity}  max({sz.MaxToolsQuantity})";
+
             EquipmentTechLevel = tools.TechLevel;
             Wear = tools.Wear;
             Efficiency = tools.Efficiency;
@@ -181,6 +197,8 @@ namespace BusinessSharkClient.Logic.ViewModels
                 CityEmployeeSalary = city.AverageSalary;
                 CityEmployeeQualification = city.AverageQualification;
             }
+
+            return new Tuple<bool, string?>(false, null);
         }
 
         internal async Task<bool> UpdateDivisionAsync()

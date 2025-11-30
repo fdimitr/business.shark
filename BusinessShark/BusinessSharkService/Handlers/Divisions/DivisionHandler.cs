@@ -45,16 +45,17 @@ namespace BusinessSharkService.Handlers.Divisions
                     }
 
                     // CALCULATE Company Balance
-                    var amount = DbContext.DivisionSizes.Where(ds => ds.DivisionSizeId > prevDivisionId)
+                    var amount = DbContext.DivisionSizes.Where(ds => ds.DivisionSizeId > prevDivisionId && ds.DivisionSizeId <= divisionSizeId)
                         .Sum(ds => ds.ConstructionCost);
 
                     var company = DbContext.Companies.First(c => c.CompanyId == division.CompanyId);
                     company.Balance -= amount;
 
                     // ADD TO Division Transactions
+                    var nextCalculationDate = WorldContext.CurrentDate.AddDays(1);
                     var transaction =
                         DbContext.DivisionTransactions.FirstOrDefault(dt =>
-                            dt.TransactionDate == WorldContext.CurrentDate);
+                            dt.TransactionDate.Date == nextCalculationDate.Date);
 
                     if (transaction != null)
                     {
@@ -65,7 +66,7 @@ namespace BusinessSharkService.Handlers.Divisions
                         transaction = new DivisionTransaction
                         {
                             DivisionId = divisionId,
-                            TransactionDate = WorldContext.CurrentDate,
+                            TransactionDate = nextCalculationDate,
                             BusinessFormationAmount = amount
                         };
                         DbContext.DivisionTransactions.Add(transaction);

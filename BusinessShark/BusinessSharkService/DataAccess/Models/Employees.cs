@@ -19,6 +19,9 @@ namespace BusinessSharkService.DataAccess.Models
         [Comment("Technology level of the workers, influencing their effectiveness.")]
         public double SkillLevel { get; set; } = 1;
 
+        [Comment("Qualification based on the SkillLevel, Own Salary and City average salary")]
+        public double Qualification { get; set; } = 1;
+
         public double SalaryPerEmployee { get; set; }
 
         // Training

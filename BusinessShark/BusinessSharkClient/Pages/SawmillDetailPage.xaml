@@ -3,9 +3,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:viewmodel="clr-namespace:BusinessSharkClient.Logic.ViewModels"
              xmlns:local="clr-namespace:BusinessSharkClient.Pages"
-             xmlns:syncfusion="http://schemas.syncfusion.com/maui"
-             xmlns:editors="clr-namespace:Syncfusion.Maui.Inputs;assembly=Syncfusion.Maui.Inputs"
-             xmlns:view="clr-namespace:BusinessSharkClient.View.DivisionDetail"
              x:Class="BusinessSharkClient.Pages.SawmillDetailPage"
              x:Name="SawmillDetails"
              BackgroundColor="{DynamicResource PageBackgroundColor}"
@@ -22,7 +19,7 @@
     <ScrollView>
         <VerticalStackLayout>
             <!-- 🔹 Командная панель -->
-            <HorizontalStackLayout HorizontalOptions="Start" Padding="5" Spacing="20" Grid.Column="0" Grid.Row="1"
+            <HorizontalStackLayout HorizontalOptions="Start" Padding="5" Spacing="20"
                                    x:DataType="local:SawmillDetailPage">
                 <ImageButton Source="finances.png"
                                 HeightRequest="60"
@@ -54,18 +51,15 @@
                             <Label Text="Sawmill:" 
                                    Style="{StaticResource SectionTitleStyle}"
                                    Margin="0,0,20,0"
-                                   VerticalOptions="Center"
-                                   Grid.ColumnSpan="2" />
+                                   VerticalOptions="Center" />
                             <Label Text="Woods" 
                                    Style="{StaticResource FieldNameStyle}" 
-                                   VerticalOptions="Center"
-                                   Grid.ColumnSpan="2" />
+                                   VerticalOptions="Center" />
                             <Image Source="{Binding ProductIcon}"
-                                Grid.Row="0" Grid.Column="1"
-                                HeightRequest="35"
-                                WidthRequest="35"
-                                Margin="5,0,0,0"
-                                VerticalOptions="Start" />
+                                   HeightRequest="35"
+                                   WidthRequest="35"
+                                   Margin="5,0,0,0"
+                                   VerticalOptions="Start" />
                         </HorizontalStackLayout>
                         <ImageButton Source="icon_edit.png"
                                 Style ="{StaticResource LiteImageButton}"
@@ -76,9 +70,6 @@
                                BackgroundColor="Transparent"
                                Clicked="SawmillEdit_OnClicked"/>
 
-                        <view:DivisionDetailEditPopupView x:Name="DivisionPopup"
-                                                          Header="Edit Sawmill">
-                        </view:DivisionDetailEditPopupView>
                             <!-- Name -->
                         <VerticalStackLayout Grid.Row="1" Grid.Column="0">
                             <Label Text="Name:" Style="{StaticResource FieldNameStyle}" />
@@ -214,17 +205,13 @@
                                      BackgroundColor="Transparent"
                                      Clicked="EmployeesEdit_OnClicked"/>
 
-                        <view:EmployeeEditPopupView x:Name="EmployeesPopup"
-                                                          Header="Edit Employees">
-                        </view:EmployeeEditPopupView>
-
                         <!-- Quantity -->
                         <VerticalStackLayout Grid.Row="1" Grid.Column="0">
                             <Label Text="Quantity:" Style="{StaticResource FieldNameStyle}" />
                             <GraphicsView Style="{StaticResource DottedLineStyle}" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Row="1" Grid.Column="1">
-                            <Label Text="{Binding EmployeeCount}" Style="{StaticResource FieldValueStyle}" />
+                            <Label Text="{Binding EmployeesQuantityView}" Style="{StaticResource FieldValueStyle}" />
                             <GraphicsView Style="{StaticResource DottedLineStyle}" />
                         </VerticalStackLayout>
 
@@ -250,11 +237,11 @@
 
                         <!-- Education Process -->
                         <VerticalStackLayout Grid.Row="4" Grid.Column="0">
-                            <Label Text="Education Process:" Style="{StaticResource FieldNameStyle}" />
+                            <Label Text="Training Process:" Style="{StaticResource FieldNameStyle}" />
                             <GraphicsView Style="{StaticResource DottedLineStyle}" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Row="4" Grid.Column="1">
-                            <Label Text="{Binding TrainingProgress, StringFormat='{0:P2}'}" Style="{StaticResource FieldValueStyle}" />
+                            <Label Text="{Binding TrainingDays, StringFormat='{0} days'}" Style="{StaticResource FieldValueStyle}" />
                             <GraphicsView Style="{StaticResource DottedLineStyle}" />
                         </VerticalStackLayout>
                     </Grid>
@@ -277,7 +264,7 @@
                             <GraphicsView Style="{StaticResource DottedLineStyle}" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Row="1" Grid.Column="1">
-                            <Label Text="{Binding EquipmentCount}" Style="{StaticResource FieldValueStyle}" />
+                            <Label Text="{Binding ToolsQuantityView}" Style="{StaticResource FieldValueStyle}" />
                             <GraphicsView Style="{StaticResource DottedLineStyle}" />
                         </VerticalStackLayout>
 
@@ -307,7 +294,9 @@
                             <GraphicsView Style="{StaticResource DottedLineStyle}" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Row="4" Grid.Column="1">
-                            <Label Text="{Binding Efficiency, StringFormat='{0:P2}'}" Style="{StaticResource FieldValueStyle}" />
+                            <Label Text="{Binding Efficiency, StringFormat='{0:P2}'}" 
+                                   TextColor="{Binding Efficiency, Converter={StaticResource EfficiencyToColorConverter}}"
+                                   Style="{StaticResource FieldValueStyle}"/>
                             <GraphicsView Style="{StaticResource DottedLineStyle}" />
                         </VerticalStackLayout>
                     </Grid>

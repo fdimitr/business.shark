@@ -1,11 +1,18 @@
+using BusinessSharkShared.Helpers;
 using Syncfusion.Maui.Buttons;
+using Syncfusion.Maui.Inputs;
 using Syncfusion.Maui.Popup;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace BusinessSharkClient.View.DivisionDetail;
 
 public partial class EmployeeEditPopupView : SfPopup
 {
+    public double EmployeeSkillLevel { get; set; }
+
+    private double CurrentEmployeeSkillLevel { get; set; }
     private TaskCompletionSource<bool>? _tcs;
+
 
     //HEADER PROPERTY
     public static readonly BindableProperty HeaderProperty =
@@ -18,13 +25,23 @@ public partial class EmployeeEditPopupView : SfPopup
     }
 
     // EMPLOYEE QUANTITY PROPERTY
-    public static readonly BindableProperty EmployeeQuantityProperty =
-        BindableProperty.Create(nameof(EmployeeQuantity), typeof(int), typeof(DivisionDetailEditPopupView));
+    public static readonly BindableProperty EmployeesQuantityProperty =
+        BindableProperty.Create(nameof(EmployeesQuantity), typeof(int), typeof(DivisionDetailEditPopupView));
 
-    public int EmployeeQuantity 
+    public int EmployeesQuantity 
     {
-        get => (int)GetValue(EmployeeQuantityProperty);
-        set => SetValue(EmployeeQuantityProperty, value);
+        get => (int)GetValue(EmployeesQuantityProperty);
+        set => SetValue(EmployeesQuantityProperty, value);
+    }
+
+    // CURRENT EMPLOYEE QUANTITY PROPERTY
+    public static readonly BindableProperty CurrentEmployeeQuantityProperty =
+        BindableProperty.Create(nameof(CurrentEmployeeQuantity), typeof(int), typeof(DivisionDetailEditPopupView));
+
+    public int CurrentEmployeeQuantity
+    {
+        get => (int)GetValue(CurrentEmployeeQuantityProperty);
+        set => SetValue(CurrentEmployeeQuantityProperty, value);
     }
 
     // MAX EMPLOYEE QUANTITY PROPERTY
@@ -45,6 +62,16 @@ public partial class EmployeeEditPopupView : SfPopup
     {
         get => (double)GetValue(EmployeeQualificationProperty);
         set => SetValue(EmployeeQualificationProperty, value);
+    }
+
+    // CURRENT EMPLOYEE QUALIFICATION
+    public static readonly BindableProperty CurrentEmployeeQualificationProperty =
+        BindableProperty.Create(nameof(CurrentEmployeeQualification), typeof(double), typeof(DivisionDetailEditPopupView));
+
+    public double CurrentEmployeeQualification
+    {
+        get => (double)GetValue(CurrentEmployeeQualificationProperty);
+        set => SetValue(CurrentEmployeeQualificationProperty, value);
     }
 
     // CITY EMPLOYEE QUALIFICATION
@@ -165,6 +192,9 @@ public partial class EmployeeEditPopupView : SfPopup
 
     public new async Task<bool> ShowAsync(int trainingDays)
     {
+        CurrentEmployeeSkillLevel = EmployeeSkillLevel;
+        CurrentEmployeeQualification = EmployeeQualification;
+
         // Reset the previous task if it existed
         _tcs = new TaskCompletionSource<bool>();
 
@@ -229,11 +259,90 @@ public partial class EmployeeEditPopupView : SfPopup
 
     private void Training_StateChanged(object? sender, StateChangedEventArgs e)
     {
-        var text = (sender as SfRadioButton)?.Text;
-        if (text != null)
+        EmployeeRecalculation(GetTrainingDays(), EmployeeSalary, EmployeesQuantity);
+    }
+
+    private void Salary_OnValueChanged(object? sender, NumericEntryValueChangedEventArgs e)
+    {
+        if (e.NewValue != null)
         {
-            var days = int.Parse(text);
-            FullTrainingCost = days * TrainingCostPerDay;
+            EmployeeRecalculation(GetTrainingDays(), EmployeeSalary, EmployeesQuantity);
         }
+    }
+
+    private void Quantity_OnValueChanged(object? sender, NumericEntryValueChangedEventArgs e)
+    {
+        if (e.NewValue != null)
+        {
+            if (EmployeesQuantity > CurrentEmployeeQuantity)
+            {
+                EmployeeSkillLevel = MixSkillLevel(CurrentEmployeeQuantity, CurrentEmployeeSkillLevel,
+                    EmployeesQuantity - CurrentEmployeeQuantity, CityEmployeeQualification);
+            }
+            else if (EmployeesQuantity == 0)
+            {
+                EmployeeSkillLevel = 0;
+            }
+            else
+            {
+                EmployeeSkillLevel = CurrentEmployeeSkillLevel;
+            }
+
+            EmployeeRecalculation(GetTrainingDays(), EmployeeSalary, EmployeesQuantity);
+        }
+    }
+
+
+    private void EmployeeRecalculation(int days, double salary, int empQuantity)
+    {
+        var percentSalary = QualificationHelper.CalculateSalaryEfficiency(salary, CityEmployeeSalary);
+        EmployeeQualification = EmployeeSkillLevel * percentSalary;
+
+        if (days > 0)
+        {
+            var addedComplexityCoefficient = EmployeeSkillLevel / CurrentEmployeeSkillLevel;
+
+            var adjustedPercent = (percentSalary < 1 ? 1 : percentSalary);
+            TrainingCostPerDay = (CityEmployeeSalary * addedComplexityCoefficient) * empQuantity * adjustedPercent;
+            FullTrainingCost = days * TrainingCostPerDay;
+
+            TargetQualification = QualificationHelper.GrowQualificationIterative(EmployeeSkillLevel, days) * percentSalary;
+        }
+        else
+        {
+            TrainingCostPerDay = 0;
+            FullTrainingCost = 0;
+            TargetQualification = 0;
+        }
+    }
+
+    public int GetTrainingDays()
+    {
+        if (IsCheckTraining1Day) return 1;
+        if (IsCheckTraining2Days) return 2;
+        if (IsCheckTraining3Days) return 3;
+        if (IsCheckTraining4Days) return 4;
+        if (IsCheckTraining5Days) return 5;
+
+        return 0;
+    }
+
+    private void StopTraining_OnClicked(object? sender, EventArgs e)
+    {
+        IsCheckTraining1Day = false;
+        IsCheckTraining2Days = false;
+        IsCheckTraining3Days = false;
+        IsCheckTraining4Days = false;
+        IsCheckTraining5Days = false;
+        EmployeeRecalculation(GetTrainingDays(), EmployeeSalary, EmployeesQuantity);
+    }
+
+    internal static double MixSkillLevel(double currentQuantity, double currentSkillLevel, double addedQuantity, double addedSkillLevel)
+    {
+        double totalWeight = currentQuantity + addedQuantity;
+        if (totalWeight == 0) return 0;
+
+        double weightedSum = currentSkillLevel * currentQuantity + addedSkillLevel * addedQuantity;
+        return weightedSum / totalWeight;
     }
 }

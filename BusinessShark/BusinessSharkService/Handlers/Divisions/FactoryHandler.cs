@@ -131,7 +131,7 @@ namespace BusinessSharkService.Handlers.Divisions
             return qualityItems.Sum(e => e.Quality * e.QualityImpact)
                    + factory.TechLevel * itemDef.TechImpactQuality
                    + factory.Tools!.TechLevel * itemDef.ToolImpactQuality
-                   + factory.Employees!.SkillLevel * itemDef.WorkerImpactQuality;
+                   + factory.Employees!.Qualification * itemDef.WorkerImpactQuality;
         }
 
         internal static double CalculateProductionQuantity(Factory factory)
@@ -144,7 +144,7 @@ namespace BusinessSharkService.Handlers.Divisions
 
             var quantity = factory.TechLevel * itemDef.TechImpactQuantity
                            + factory.Tools.TechLevel * itemDef.ToolImpactQuantity
-                           + factory.Employees.SkillLevel * itemDef.WorkerImpactQuantity;
+                           + factory.Employees.Qualification * itemDef.WorkerImpactQuantity;
             return itemDef.BaseProductionCount * quantity;
         }
 

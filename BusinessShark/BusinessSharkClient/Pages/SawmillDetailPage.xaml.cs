@@ -5,6 +5,7 @@ using BusinessSharkClient.Data.Sync;
 using BusinessSharkClient.Logic;
 using BusinessSharkClient.Logic.ViewModels;
 using BusinessSharkClient.Pages.Finance;
+using BusinessSharkClient.View.DivisionDetail;
 using BusinessSharkShared;
 
 namespace BusinessSharkClient.Pages;
@@ -22,6 +23,8 @@ public partial class SawmillDetailPage : ContentPage
     private readonly GlobalDataProvider _globalDataProvider;
     private readonly DivisionSyncHandler _divisionSyncHandler;
     private readonly int _divisionId;
+    private DivisionDetailEditPopupView? _divisionPopup;
+    private EmployeeEditPopupView? _employeesPopup;
 
     public SawmillDetailPage(GlobalDataProvider globalDataProvider, 
         DivisionSyncHandler divisionSyncHandler,
@@ -88,6 +91,16 @@ public partial class SawmillDetailPage : ContentPage
     {
         try
         {
+            if (_divisionPopup == null)
+            {
+                _divisionPopup = new DivisionDetailEditPopupView
+                {
+                    Header = "Edit Sawmill"
+                };
+                (this.Content as Layout)?.Children.Add(_divisionPopup);
+            }
+            
+
             var sizes = SawmillDetail.SizeViewModel.Sizes;
             var currentSizeId = SawmillDetail.DivisionSizeId;
 
@@ -124,23 +137,25 @@ public partial class SawmillDetailPage : ContentPage
             }
 
             // Populate popup
-            DivisionPopup.SawmillName = SawmillDetail.Name!;
-            DivisionPopup.Sizes = adjustedSizes;
-            DivisionPopup.SelectedSizeItem = adjustedSizes.First(s=>s.Id == currentSizeId);
-
-            DivisionPopup.Refresh();
+            _divisionPopup.SawmillName = SawmillDetail.Name!;
+            _divisionPopup.Sizes = adjustedSizes;
+            _divisionPopup.SelectedSizeItem = adjustedSizes.First(s=>s.Id == currentSizeId);
 
             // Show Popup
-            if (await DivisionPopup.ShowAsync(App.Summary.Balance))
+            if (await _divisionPopup.ShowAsync(App.Summary.Balance))
             {
-                var isChanged = SawmillDetail.Name != DivisionPopup.SawmillName 
-                                || SawmillDetail.DivisionSizeId != DivisionPopup.SelectedSizeItem.Id;
+                var isChanged = SawmillDetail.Name != _divisionPopup.SawmillName 
+                                || SawmillDetail.DivisionSizeId != _divisionPopup.SelectedSizeItem.Id;
 
                 if (isChanged)
                 {
-                    App.Summary.Balance -= DivisionPopup.SelectedSizeItem.ConstructionCost;
-                    SawmillDetail.Name = DivisionPopup.SawmillName;
-                    SawmillDetail.DivisionSizeId = DivisionPopup.SelectedSizeItem.Id;
+                    App.Summary.Balance -= _divisionPopup.SelectedSizeItem.ConstructionCost;
+
+                    SawmillDetail.Name = _divisionPopup.SawmillName;
+                    SawmillDetail.DivisionSizeId = _divisionPopup.SelectedSizeItem.Id;
+
+                    SawmillDetail.EmployeesQuantityView =  $"{SawmillDetail.EmployeesQuantity}  max({_divisionPopup.SelectedSizeItem.MaxEmployeesQuantity})";
+                    SawmillDetail.ToolsQuantityView =  $"{SawmillDetail.ToolsQuantity}  max({_divisionPopup.SelectedSizeItem.MaxToolsQuantity})";
 
                     // Update division details locally
                     await SawmillDetail.UpdateDivisionAsync();
@@ -159,23 +174,48 @@ public partial class SawmillDetailPage : ContentPage
 
     private async void EmployeesEdit_OnClicked(object? sender, EventArgs e)
     {
+        const double tolerance = 0.01f;
         try
         {
-            EmployeesPopup.EmployeeQuantity = SawmillDetail.EmployeeCount;
-            EmployeesPopup.MaxEmployeeQuantity = SawmillDetail.MaxEmployeeCount;
-            EmployeesPopup.EmployeeQualification = SawmillDetail.Qualification;
-            EmployeesPopup.CityEmployeeQualification = SawmillDetail.CityEmployeeQualification;
-            EmployeesPopup.EmployeeSalary = SawmillDetail.Salary;
-            EmployeesPopup.CityEmployeeSalary = SawmillDetail.CityEmployeeSalary;
+            if (_employeesPopup == null)
+            {
+                _employeesPopup = new EmployeeEditPopupView
+                {
+                    Header = "Edit Employee"
+                };
+                (this.Content as Layout)?.Children.Add(_employeesPopup);
+            }
 
-            //Training
-            EmployeesPopup.TrainingCostPerDay = SawmillDetail.TrainingCostPerDay;
-            EmployeesPopup.Refresh();
+            // Quantity
+            _employeesPopup.MaxEmployeeQuantity = SawmillDetail.MaxEmployeeCount;
+            _employeesPopup.EmployeesQuantity = SawmillDetail.EmployeesQuantity;
+            _employeesPopup.CurrentEmployeeQuantity = SawmillDetail.EmployeesQuantity;
+
+            // Qualification and Skill Level
+            _employeesPopup.EmployeeQualification = SawmillDetail.Qualification;
+            _employeesPopup.CityEmployeeQualification = SawmillDetail.CityEmployeeQualification;
+            _employeesPopup.EmployeeSkillLevel = SawmillDetail.EmployeeSkillLevel;
+
+            // Salary
+            _employeesPopup.EmployeeSalary = SawmillDetail.Salary;
+            _employeesPopup.CityEmployeeSalary = SawmillDetail.CityEmployeeSalary;
+
+            // Training
+            _employeesPopup.TrainingCostPerDay = SawmillDetail.TrainingCostPerDay;
 
             // Show Popup
-            if (await EmployeesPopup.ShowAsync(SawmillDetail.TrainingDays))
+            if (await _employeesPopup.ShowAsync(SawmillDetail.TrainingDays))
             {
+                if (_employeesPopup.EmployeesQuantity != SawmillDetail.EmployeesQuantity
+                    || Math.Abs(_employeesPopup.EmployeeSalary - SawmillDetail.Salary) > tolerance
+                    || _employeesPopup.GetTrainingDays() != SawmillDetail.TrainingDays)
+                {
+                    SawmillDetail.EmployeesQuantity = _employeesPopup.EmployeesQuantity;
+                    SawmillDetail.Salary = _employeesPopup.EmployeeSalary;
+                    SawmillDetail.TrainingDays = _employeesPopup.GetTrainingDays();
 
+                    await SawmillDetail.UpdateEmployeesAsync();
+                }
             }
         }
         catch (Exception ex)
