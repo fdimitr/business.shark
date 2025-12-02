@@ -1,9 +1,12 @@
 ﻿using BusinessSharkService.DataAccess;
+using BusinessSharkService.DataAccess.Models;
 using BusinessSharkService.DataAccess.Models.Divisions;
+using BusinessSharkService.DataAccess.Models.Divisions.RawMaterialProducers;
 using BusinessSharkService.DataAccess.Models.Finance;
 using BusinessSharkService.DataAccess.Models.Items;
 using BusinessSharkService.Extensions;
 using BusinessSharkService.Handlers.Interfaces;
+using BusinessSharkShared.Helpers;
 using Microsoft.EntityFrameworkCore;
 
 namespace BusinessSharkService.Handlers.Divisions
@@ -74,8 +77,7 @@ namespace BusinessSharkService.Handlers.Divisions
                 }
             }
 
-            await DbContext.SaveChangesAsync();
-            return true;
+            return await DbContext.SaveChangesAsync() > 0;
         }
 
         public void CalculationOfToolWear(T division)
@@ -92,7 +94,7 @@ namespace BusinessSharkService.Handlers.Divisions
                 }
 
                 double k = Math.Log(10) / 99.0; // коэффициент подгонки
-                double wear = 0.1 * Math.Exp(-k * (division.Tools.TechLevel - 1));
+                double wear = 0.05 * Math.Exp(-k * (division.Tools.TechLevel - 1));
                 division.Tools.WearCoefficient += wear;
                 if (division.Tools.WearCoefficient > 1) division.Tools.WearCoefficient = 1;
             }
@@ -158,6 +160,28 @@ namespace BusinessSharkService.Handlers.Divisions
             }
         }
 
+        public void TrainingEmployees(T division)
+        {
+            var emp = division.Employees;
+            if (emp == null) return;
+
+            if (emp.TrainingDays > 0)
+            {
+                var city = WorldContext.GetCityById(division.CityId);
+                if (city == null) return;
+
+                var percentSalary = QualificationHelper.CalculateSalaryEfficiency(emp.SalaryPerEmployee, city.AverageSalary);
+                emp.SkillLevel = QualificationHelper.GrowQualificationIterative(emp.SkillLevel, 1);
+                emp.Qualification = emp.SkillLevel * percentSalary;
+
+                // ADD training costs to Division Transactions
+                var transactions = GetCurrentTransactions(division);
+                transactions.EmployeeTrainingAmount += emp.TrainingCostPerDay;
+
+                emp.TrainingDays--;
+            }
+        }
+
         internal static double CalculateWarehouseQuality(double existingQuantity, double existingQuality, double addedQuantity, double addedQuality)
         {
             double totalWeight = existingQuantity + addedQuantity;
@@ -172,6 +196,28 @@ namespace BusinessSharkService.Handlers.Divisions
         {
             return CalculateWarehouseQuality(item.Quantity, item.Quality, item.ProcessingQuantity, item.ProcessingQuality);
         }
+
+        protected DivisionTransaction GetCurrentTransactions(T division)
+        {
+            division.DivisionTransactions ??= new List<DivisionTransaction>();
+            var currentTransaction = division.DivisionTransactions.FirstOrDefault(dt => dt.TransactionDate.Date == WorldContext.CurrentDate.Date);
+            if (currentTransaction == null)
+            {
+                division.CurrentTransactions = new DivisionTransaction
+                {
+                    TransactionDate = WorldContext.CurrentDate
+                };
+                division.DivisionTransactions.Add(division.CurrentTransactions);
+            }
+            else
+            {
+                division.CurrentTransactions = currentTransaction;
+            }
+
+            return division.CurrentTransactions;
+        }
+
+
 
     }
 }

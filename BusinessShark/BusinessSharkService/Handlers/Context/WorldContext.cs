@@ -12,8 +12,13 @@ namespace BusinessSharkService.Handlers.Context
         public DateTime CurrentDate { get; set; }
 
         public List<Country> Countries { get; set; } = new();
-        public required FrozenDictionary<int, ProductDefinition> ProductDefinitions { get; set; }
         public Dictionary<int, Division> Divisions { get; set; } = new();
+        public required FrozenDictionary<int, ProductDefinition> ProductDefinitions { get; set; }
+
+        public City? GetCityById(int cityId)
+        {
+            return Countries.SelectMany(c => c.Cities).FirstOrDefault(city => city.CityId == cityId);
+        }
 
         /// <summary>
         /// Builds the Divisions frozen dictionary from all Countries -> Cities -> Factories.

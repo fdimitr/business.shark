@@ -173,6 +173,7 @@ namespace BusinessSharkClient
 
             builder.Services.AddScoped<WarehouseSyncHandler>();
             builder.Services.AddScoped<DivisionSyncHandler>();
+            builder.Services.AddScoped<EmployeesSyncHandler>();
             builder.Services.AddScoped<SyncEngine>();
 
             // Providers

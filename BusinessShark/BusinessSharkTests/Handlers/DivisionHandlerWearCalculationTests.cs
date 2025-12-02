@@ -100,7 +100,7 @@ namespace BusinessSharkTests.Handlers
 
             // Expected wear increment: 0.1 * Exp(-k * (TechLevel - 1)), k = ln(10)/99
             double k = Math.Log(10) / 99.0;
-            double expectedWearIncrement = 0.1 * Math.Exp(-k * (tools.TechLevel - 1));
+            double expectedWearIncrement = 0.05 * Math.Exp(-k * (tools.TechLevel - 1));
 
             Assert.That(division.Tools!.WearCoefficient, Is.EqualTo(expectedWearIncrement).Within(1e-12));
             Assert.That(division.Tools.WarrantyDays, Is.EqualTo(0));

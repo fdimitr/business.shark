@@ -66,7 +66,6 @@ namespace BusinessSharkClient.Logic
 
             division.Name = name;
             division.DivisionSizeId = divisionSizeId;
-            division.IsDirty = true;
             await repo.UpsertAsync(division, CancellationToken.None);
             return true;
         }

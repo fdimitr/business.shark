@@ -15,5 +15,19 @@ namespace BusinessSharkService.Handlers
 
             return await query.AsNoTracking().ToListAsync();
         }
+
+        public async Task<bool> UpdateAsync(int employeesId, int totalQuantity, double salary, int trainingDays, double trainingCostPerDay, double skillLevel)
+        {
+            var employees = await dataContext.Employees.FindAsync(employeesId);
+            if (employees == null) return false;
+
+            employees.TotalQuantity = totalQuantity;
+            employees.SalaryPerEmployee = salary;
+            employees.TrainingDays = trainingDays;
+            employees.TrainingCostPerDay = trainingCostPerDay;
+            employees.SkillLevel = skillLevel;
+
+            return await dataContext.SaveChangesAsync() > 0;
+        }
     }
 }

@@ -50,7 +50,7 @@ public partial class DivisionDetailEditPopupView : SfPopup
         InitializeComponent();
     }
 
-    public new async Task<bool> ShowAsync(double balance)
+    public async Task<bool> ShowAsync(double balance)
     {
         _balance = balance;
         // Reset the previous task if it existed

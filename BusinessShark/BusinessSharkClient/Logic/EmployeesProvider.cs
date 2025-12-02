@@ -10,5 +10,10 @@ namespace BusinessSharkClient.Logic
         {
             return await repo.Query().Where(x => x.DivisionId == divisionId).FirstOrDefaultAsync() ?? new EmployeesEntity();
         }
+
+        public async Task UpdateAsync(EmployeesEntity employees)
+        {
+            await repo.UpsertAsync(employees, CancellationToken.None);
+        }
     }
 }

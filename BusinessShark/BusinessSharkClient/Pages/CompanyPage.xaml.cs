@@ -16,6 +16,7 @@ public partial class CompanyPage : ContentPage
     private readonly ToolsProvider _toolsProvider;
     private readonly EmployeesProvider _employeesProvider;
     private readonly DivisionSyncHandler _divisionSyncHandler;
+    private readonly EmployeesSyncHandler _employeesSyncHandler;
 
     private string _selectedSection = "Stores";
     public string SelectedSection
@@ -32,7 +33,7 @@ public partial class CompanyPage : ContentPage
     }
 
     public CompanyPage(GlobalDataProvider globalDataProvider, SawmillProvider sawmillProvider, DivisionTransactionProvider divisionTransactionProvider, 
-        DivisionWarehouseProvider warehouseProvider, ILocalRepository<DivisionSizeEntity> repoDivisionSize, ToolsProvider toolsProvider, EmployeesProvider employeesProvider, DivisionSyncHandler divisionSyncHandler)
+        DivisionWarehouseProvider warehouseProvider, ILocalRepository<DivisionSizeEntity> repoDivisionSize, ToolsProvider toolsProvider, EmployeesProvider employeesProvider, DivisionSyncHandler divisionSyncHandler, EmployeesSyncHandler employeesSyncHandler)
     {
 		InitializeComponent();
         _sawmillProvider = sawmillProvider;
@@ -43,6 +44,7 @@ public partial class CompanyPage : ContentPage
         _toolsProvider = toolsProvider;
         _employeesProvider = employeesProvider;
         _divisionSyncHandler = divisionSyncHandler;
+        _employeesSyncHandler = employeesSyncHandler;
         SelectedSection = "Stores";
 
         DynamicContentArea.Content = new StoresListView();
@@ -61,7 +63,7 @@ public partial class CompanyPage : ContentPage
         // Подгружаем нужный контрол
         IView newContent = section switch
         {
-            "Sawmills" => new SawmillListView(_globalDataProvider, _sawmillProvider, _transactionProvider, _warehouseProvider, _repoDivisionSize, _toolsProvider, _employeesProvider, _divisionSyncHandler),
+            "Sawmills" => new SawmillListView(_globalDataProvider, _sawmillProvider, _transactionProvider, _warehouseProvider, _repoDivisionSize, _toolsProvider, _employeesProvider, _divisionSyncHandler, _employeesSyncHandler),
             "Warehouses" => new WarehouseListView(),
             "Factories" => new FactoryListView(),
             "Stores" => new StoresListView(),

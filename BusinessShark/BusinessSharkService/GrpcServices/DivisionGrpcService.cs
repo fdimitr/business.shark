@@ -44,9 +44,9 @@ namespace BusinessSharkService.GrpcServices
             return response;
         }
 
-        public override async Task<DivisionUpdateResponse> Update(DivisionUpdateRequest request, ServerCallContext context)
+        public override async Task<UpdateSyncResponse> Update(DivisionUpdateRequest request, ServerCallContext context)
         {
-            var response = new DivisionUpdateResponse
+            var response = new UpdateSyncResponse
             {
                 // We can use any division handler here as they all share the same update method
                 Success = await sawmillHandler.UpdateDivisionAsync(request.DivisionId, request.DivisionSizeId, request.Name,

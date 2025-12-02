@@ -25,11 +25,22 @@ namespace BusinessSharkService.GrpcServices
                     Qualification = e.Qualification,
                     Salary = e.SalaryPerEmployee,
                     TrainingDays = e.TrainingDays,
-                    TrainingCostPerDay = e.TrainingCostPerDay,
-                    TrainingQualificationPerDay = e.TrainingQualificationPerDay
+                    TrainingCostPerDay = e.TrainingCostPerDay
                 }));
                 response.UpdatedAt = Timestamp.FromDateTime(employees.Max(e=>e.UpdatedAt));
             }
+
+            return response;
+        }
+
+        public override async Task<UpdateSyncResponse> Update(EmployeesUpdateSyncRequest request, ServerCallContext context)
+        {
+            var response = new UpdateSyncResponse
+            {
+                // We can use any division handler here as they all share the same update method
+                Success = await employeesHandler.UpdateAsync(request.EmployeesId, request.TotalQuantity, request.Salary,
+                    request.TrainingDays, request.TrainingCostPerDay, request.SkillLevel)
+            };
 
             return response;
         }

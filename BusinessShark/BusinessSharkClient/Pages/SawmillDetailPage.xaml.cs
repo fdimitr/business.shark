@@ -22,12 +22,14 @@ public partial class SawmillDetailPage : ContentPage
     private readonly DivisionWarehouseProvider _warehouseProvider;
     private readonly GlobalDataProvider _globalDataProvider;
     private readonly DivisionSyncHandler _divisionSyncHandler;
+    private readonly EmployeesSyncHandler _employeesSyncHandler;
     private readonly int _divisionId;
     private DivisionDetailEditPopupView? _divisionPopup;
     private EmployeeEditPopupView? _employeesPopup;
 
     public SawmillDetailPage(GlobalDataProvider globalDataProvider, 
         DivisionSyncHandler divisionSyncHandler,
+        EmployeesSyncHandler employeesSyncHandler,
         SawmillProvider sawmillProvider, 
         DivisionTransactionProvider transactionProvider,
         DivisionWarehouseProvider warehouseProvider,
@@ -41,6 +43,7 @@ public partial class SawmillDetailPage : ContentPage
         _warehouseProvider = warehouseProvider;
         _globalDataProvider = globalDataProvider;
         _divisionSyncHandler = divisionSyncHandler;
+        _employeesSyncHandler = employeesSyncHandler;
         _divisionId = divisionId;
         SawmillDetail = new SawmillDetailViewModel(globalDataProvider, sawmillProvider, repoDivisionSize, toolsProvider,
             employeesProvider, divisionTransactionProvider, _warehouseProvider)
@@ -213,8 +216,15 @@ public partial class SawmillDetailPage : ContentPage
                     SawmillDetail.EmployeesQuantity = _employeesPopup.EmployeesQuantity;
                     SawmillDetail.Salary = _employeesPopup.EmployeeSalary;
                     SawmillDetail.TrainingDays = _employeesPopup.GetTrainingDays();
+                    SawmillDetail.TrainingCostPerDay = _employeesPopup.TrainingCostPerDay;
+                    SawmillDetail.Qualification = _employeesPopup.EmployeeQualification;
+                    SawmillDetail.EmployeeSkillLevel = _employeesPopup.EmployeeSkillLevel;
 
+                    // Update employees details locally
                     await SawmillDetail.UpdateEmployeesAsync();
+
+                    // Sync the changes with the server
+                    await Task.Run(async () => await _employeesSyncHandler.PushAsync(CancellationToken.None));
                 }
             }
         }

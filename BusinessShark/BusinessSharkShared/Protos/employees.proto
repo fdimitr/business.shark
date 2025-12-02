@@ -1,6 +1,7 @@
 ﻿syntax = "proto3";
 
 import "google/protobuf/timestamp.proto";
+import "Common/common.proto";
 
 option csharp_namespace = "BusinessSharkService";
 
@@ -8,11 +9,13 @@ package employees;
 
 service EmployeesService {
   rpc Sync(EmployeesSyncRequest) returns (EmployeesSyncResponse);
+  rpc Update(EmployeesUpdateSyncRequest) returns (common.UpdateSyncResponse);
 }
 
+// Sync
 message EmployeesSyncRequest {
-	int32 CompanyId = 1;
-	google.protobuf.Timestamp Timestamp = 2;
+  int32 CompanyId = 1;
+  google.protobuf.Timestamp Timestamp = 2;
 }
 
 message EmployeesGrpc {
@@ -24,10 +27,19 @@ message EmployeesGrpc {
   double Salary = 6;
   int32 TrainingDays = 7;
   double TrainingCostPerDay = 8;
-  double TrainingQualificationPerDay = 9;
 }
 
 message EmployeesSyncResponse {
   repeated EmployeesGrpc Employees = 1;
   google.protobuf.Timestamp UpdatedAt = 2;
+}
+
+// Update
+message EmployeesUpdateSyncRequest {
+  int32 EmployeesId = 1;
+  int32 TotalQuantity = 2;
+  double Salary = 3;
+  int32 TrainingDays = 4;
+  double TrainingCostPerDay = 5;
+  double SkillLevel = 6;
 }

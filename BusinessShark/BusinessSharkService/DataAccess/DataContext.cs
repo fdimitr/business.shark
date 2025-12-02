@@ -38,13 +38,23 @@ namespace BusinessSharkService.DataAccess
         public DataContext()
         {
             // ReSharper disable once VirtualMemberCallInConstructor
-            Database.Migrate();
+            // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
+            if (Database != null)
+            {
+                // ReSharper disable once VirtualMemberCallInConstructor
+                Database.Migrate();
+            }
         }
 
         public DataContext(DbContextOptions<DataContext> options) : base(options)
         {
             // ReSharper disable once VirtualMemberCallInConstructor
-            Database.EnsureCreated();
+            // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
+            if (Database != null)
+            {
+                // ReSharper disable once VirtualMemberCallInConstructor
+                Database.EnsureCreated();
+            }
         }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

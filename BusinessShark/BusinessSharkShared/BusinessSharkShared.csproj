@@ -29,6 +29,7 @@
     <None Remove="Protos\city.proto" />
     <None Remove="Protos\countr.proto" />
     <None Remove="Protos\tools.proto" />
+    <None Remove="Protos\Common\common.proto" />
   </ItemGroup>
   
   <ItemGroup>
@@ -47,6 +48,7 @@
     <Protobuf Include="Protos\country.proto" ProtoRoot="Protos" />
     <Protobuf Include="Protos\tools.proto" ProtoRoot="Protos" />
     <Protobuf Include="Protos\employees.proto" ProtoRoot="Protos" />
+    <Protobuf Include="Protos\Common\common.proto" ProtoRoot="Protos" />
   </ItemGroup>
 
 </Project>

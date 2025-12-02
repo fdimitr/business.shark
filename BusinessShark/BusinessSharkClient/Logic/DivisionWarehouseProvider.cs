@@ -41,7 +41,7 @@ namespace BusinessSharkClient.Logic
             return result;
         }
 
-        public async Task<DivisionWarehouseUpdateResponse> UpdatedDivisionWarehouseAsync(DivisionWarehouseModel divisionWarehouseModel)
+        public async Task<UpdateSyncResponse> UpdatedDivisionWarehouseAsync(DivisionWarehouseModel divisionWarehouseModel)
         {
             foreach (var product in divisionWarehouseModel.Products)
             {
@@ -53,7 +53,6 @@ namespace BusinessSharkClient.Logic
                         existingProduct.SalesPrice = product.SalesPrice;
                         existingProduct.SalesLimit = product.SalesLimit;
                         existingProduct.AvailableForSale = product.AvailableForSale;
-                        existingProduct.IsDirty = true;
                         await repoProd.UpsertAsync(existingProduct, CancellationToken.None);
                     }
                 }
@@ -62,7 +61,7 @@ namespace BusinessSharkClient.Logic
             // Sync the changes with the server
             await Task.Run(async () => await syncHandler.PushAsync(CancellationToken.None));
 
-            return new DivisionWarehouseUpdateResponse { Success = true, Message = "Update successful" };
+            return new UpdateSyncResponse { Success = true, Message = "Update successful" };
         }
 
         public async Task<bool> UpdatedCapacityAsync(int divisionId, int sizeWarehouseVolume)

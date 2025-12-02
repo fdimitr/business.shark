@@ -1,6 +1,7 @@
 ﻿syntax = "proto3";
 
 import "google/protobuf/timestamp.proto";
+import "Common/common.proto";
 
 option csharp_namespace = "BusinessSharkService";
 
@@ -8,7 +9,7 @@ package division_warehouse;
 
 service DivisionWarehouseService {
   rpc Sync(DivisionWarehouseRequest) returns (DivisionWarehouseResponse);
-  rpc Update(DivisionWarehouseUpdateRequest) returns (DivisionWarehouseUpdateResponse);
+  rpc Update(DivisionWarehouseUpdateRequest) returns (common.UpdateSyncResponse);
 }
 
 // Sync Request & Response
@@ -53,9 +54,4 @@ message DivisionWarehouseUpdateProductsGrpc {
 message DivisionWarehouseUpdateRequest {
 	int32 DivisionWarehouseId = 1;
 	repeated DivisionWarehouseUpdateProductsGrpc Products = 2;
-}
-
-message DivisionWarehouseUpdateResponse {
-	bool Success = 1;
-	string Message = 2;
 }

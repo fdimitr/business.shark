@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics;
 using BusinessSharkService.DataAccess;
+using BusinessSharkService.DataAccess.Models.Divisions;
 using BusinessSharkService.DataAccess.Models.Divisions.RawMaterialProducers;
 using BusinessSharkService.DataAccess.Models.Finance;
 using BusinessSharkService.DataAccess.Models.Items;
@@ -51,19 +52,7 @@ namespace BusinessSharkService.Handlers.Divisions
                 sawmill.Tools.MaintenanceCostsAmount = 0; // Reset after accounting for costs
             }
 
-            sawmill.DivisionTransactions ??= new List<DivisionTransaction>();
-            var currentTransaction = sawmill.DivisionTransactions.FirstOrDefault(dt=>dt.TransactionDate.Date == WorldContext.CurrentDate.Date);
-            if (currentTransaction == null)
-            {
-                sawmill.CurrentTransactions = new DivisionTransaction();
-                sawmill.DivisionTransactions.Add(sawmill.CurrentTransactions);
-            }
-            else
-            {
-                sawmill.CurrentTransactions = currentTransaction;
-            }
-
-            var tran = sawmill.CurrentTransactions;
+            var tran = GetCurrentTransactions(sawmill);
             tran.DivisionId = sawmill.DivisionId;
             tran.TransactionDate = WorldContext.CurrentDate;
             tran.ReplenishmentOfStocksAmount = sawmill.PlantingCosts;

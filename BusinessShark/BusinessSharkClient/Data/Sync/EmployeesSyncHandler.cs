@@ -17,9 +17,28 @@ namespace BusinessSharkClient.Data.Sync
         public SyncPriority Priority { get; } = SyncPriority.High;
         public override string EntityName => "Employees";
 
-        public Task<bool> PushAsync(CancellationToken token = default)
+        public async Task<bool> PushAsync(CancellationToken token = default)
         {
-            return Task.FromResult(true);
+            var result = false;
+            var changes = await repo.GetDirtyAsync();
+            foreach (var employees in changes)
+            {
+                result &= (await remote.UpdateAsync(new EmployeesUpdateSyncRequest
+                {
+                    EmployeesId = employees.Id,
+                    TotalQuantity = employees.TotalQuantity,
+                    Salary = employees.Salary,
+                    TrainingDays = employees.TrainingDays,
+                    TrainingCostPerDay = employees.TrainingCostPerDay,
+                    SkillLevel = employees.SkillLevel
+                })).Success;
+            }
+
+            // mark changes as clean (not dirty)
+            if (result) await repo.MarkCleanAsync(changes, CancellationToken.None);
+
+            return result;
+
         }
 
         public async Task<bool> PullAsync(int companyId, CancellationToken token = default)
@@ -59,8 +78,7 @@ namespace BusinessSharkClient.Data.Sync
                     Qualification = e.Qualification,
                     TotalQuantity = e.TotalQuantity,
                     TrainingCostPerDay = e.TrainingCostPerDay,
-                    TrainingDays = e.TrainingDays,
-                    TrainingQualificationPerDay = e.TrainingQualificationPerDay
+                    TrainingDays = e.TrainingDays
                 });
 
                 await repo.UpsertRangeAsync(upserts, token);

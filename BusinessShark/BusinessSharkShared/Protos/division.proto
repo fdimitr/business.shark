@@ -2,6 +2,7 @@
 
 import "google/protobuf/timestamp.proto";
 import "google/protobuf/wrappers.proto";
+import "Common/common.proto";
 
 option csharp_namespace = "BusinessSharkService";
 
@@ -9,7 +10,7 @@ package division;
 
 service DivisionService {
   rpc Sync(DivisionSyncRequest) returns (DivisionSyncResponse);
-  rpc Update(DivisionUpdateRequest) returns (DivisionUpdateResponse);
+  rpc Update(DivisionUpdateRequest) returns (common.UpdateSyncResponse);
 }
 
 // Sync
@@ -48,9 +49,4 @@ message DivisionUpdateRequest {
   int32 DivisionSizeId = 2;
   string Name = 3;
   google.protobuf.StringValue Description = 4;
-}
-
-message DivisionUpdateResponse {
-  bool Success = 1;
-  string Message = 2;
 }

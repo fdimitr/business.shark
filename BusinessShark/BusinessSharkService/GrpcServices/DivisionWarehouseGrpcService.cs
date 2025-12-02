@@ -61,9 +61,9 @@ namespace BusinessSharkService.GrpcServices
             return result;
         }
 
-        public override async Task<DivisionWarehouseUpdateResponse> Update(DivisionWarehouseUpdateRequest request, ServerCallContext context)
+        public override async Task<UpdateSyncResponse> Update(DivisionWarehouseUpdateRequest request, ServerCallContext context)
         {
-            var response = new DivisionWarehouseUpdateResponse();
+            var response = new UpdateSyncResponse();
 
             // Validate request
             if (request.DivisionWarehouseId <= 0 || request.Products.Count == 0)

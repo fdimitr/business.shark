@@ -31,6 +31,7 @@ namespace BusinessSharkClient.Data.Repositories
             // Use the write wrapper which acquires global write lock.
             await DbWriteExtensions.WriteAsync(async () =>
             {
+                entity.IsDirty = true;
                 await using var db = await dbFactory.CreateDbContextAsync(token);
                 var set = db.Set<T>();
 

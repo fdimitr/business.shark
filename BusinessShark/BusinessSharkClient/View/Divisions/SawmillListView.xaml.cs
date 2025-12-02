@@ -44,9 +44,13 @@ public partial class SawmillListView : ContentView, INotifyPropertyChanged
     private readonly ToolsProvider _toolsProvider;
     private readonly EmployeesProvider _employeesProvider;
     private readonly DivisionSyncHandler _divisionSyncHandler;
+    private readonly EmployeesSyncHandler _employeesSyncHandler;
 
-    public SawmillListView(GlobalDataProvider globalDataProvider, SawmillProvider sawmillProvider, DivisionTransactionProvider transactionProvider, 
-        DivisionWarehouseProvider warehouseProvider, ILocalRepository<DivisionSizeEntity> repoDivisionSize, ToolsProvider toolsProvider, EmployeesProvider employeesProvider, DivisionSyncHandler divisionSyncHandler)
+    public SawmillListView(GlobalDataProvider globalDataProvider, SawmillProvider sawmillProvider,
+        DivisionTransactionProvider transactionProvider, DivisionWarehouseProvider warehouseProvider,
+        ILocalRepository<DivisionSizeEntity> repoDivisionSize, ToolsProvider toolsProvider,
+        EmployeesProvider employeesProvider, DivisionSyncHandler divisionSyncHandler,
+        EmployeesSyncHandler employeesSyncHandler)
     {
         _sawmillProvider = sawmillProvider;
         _globalDataProvider = globalDataProvider;
@@ -56,6 +60,7 @@ public partial class SawmillListView : ContentView, INotifyPropertyChanged
         _toolsProvider = toolsProvider;
         _employeesProvider = employeesProvider;
         _divisionSyncHandler = divisionSyncHandler;
+        _employeesSyncHandler = employeesSyncHandler;
         InitializeComponent();
 
         OpenDetailsCommand = new Command<SawmillListModel>(OnOpenDetails);
@@ -86,7 +91,7 @@ public partial class SawmillListView : ContentView, INotifyPropertyChanged
     {
         try
         {
-            var sawmillDetailPage = new SawmillDetailPage(_globalDataProvider, _divisionSyncHandler, _sawmillProvider, _transactionProvider,
+            var sawmillDetailPage = new SawmillDetailPage(_globalDataProvider, _divisionSyncHandler, _employeesSyncHandler, _sawmillProvider, _transactionProvider,
                 _warehouseProvider, _repoDivisionSize, _toolsProvider, _employeesProvider, _transactionProvider, sawmill.Id);
             await Navigation.PushAsync(sawmillDetailPage);
         }

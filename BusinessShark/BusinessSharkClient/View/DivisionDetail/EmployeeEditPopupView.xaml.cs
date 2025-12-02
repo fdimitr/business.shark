@@ -190,7 +190,7 @@ public partial class EmployeeEditPopupView : SfPopup
         InitializeComponent();
 	}
 
-    public new async Task<bool> ShowAsync(int trainingDays)
+    public async Task<bool> ShowAsync(int trainingDays)
     {
         CurrentEmployeeSkillLevel = EmployeeSkillLevel;
         CurrentEmployeeQualification = EmployeeQualification;

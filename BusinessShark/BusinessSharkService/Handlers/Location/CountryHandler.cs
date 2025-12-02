@@ -1,4 +1,5 @@
 ﻿using BusinessSharkService.DataAccess;
+using BusinessSharkService.DataAccess.Models.Divisions.RawMaterialProducers;
 using BusinessSharkService.DataAccess.Models.Location;
 using BusinessSharkService.Handlers.Divisions;
 using Microsoft.EntityFrameworkCore;
@@ -29,6 +30,7 @@ namespace BusinessSharkService.Handlers.Location
                 {
                     if (stoppingToken.IsCancellationRequested) break;
                     factoryHandler.CalculationOfToolWear(factory);
+                    factoryHandler.TrainingEmployees(factory);
                     factoryHandler.StartCalculation(factory);
                 }
 
@@ -36,18 +38,21 @@ namespace BusinessSharkService.Handlers.Location
                 {
                     if (stoppingToken.IsCancellationRequested) break;
                     storageHandler.CalculationOfToolWear(storage);
+                    storageHandler.TrainingEmployees(storage);
                     storageHandler.StartCalculation(storage);
                 }
                 foreach (var mine in city.Mines)
                 {
                     if (stoppingToken.IsCancellationRequested) break;
                     mineHandler.CalculationOfToolWear(mine);
+                    mineHandler.TrainingEmployees(mine);
                     mineHandler.StartCalculation(mine);
                 }
                 foreach (var sawmill in city.Sawmills)
                 {
                     if (stoppingToken.IsCancellationRequested) break;
                     sawmillHandler.CalculationOfToolWear(sawmill);
+                    sawmillHandler.TrainingEmployees(sawmill);
                     sawmillHandler.StartCalculation(sawmill);
                 }
             }

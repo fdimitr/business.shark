@@ -27,7 +27,6 @@ namespace BusinessSharkService.DataAccess.Models
         // Training
         public int TrainingDays { get; set; }
         public double TrainingCostPerDay { get; set; }
-        public double TrainingQualificationPerDay { get; set; }
 
         public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
     }
