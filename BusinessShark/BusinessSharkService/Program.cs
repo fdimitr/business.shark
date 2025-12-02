@@ -16,12 +16,15 @@ using BusinessSharkService.Helpers;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using NLog.Web;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Logging
-builder.Logging.AddConsole();
-builder.Logging.AddDebug();
+builder.Logging.ClearProviders();
+// builder.Logging.AddConsole();
+builder.Host.UseNLog(); // NLog: setup Host logging
+// builder.Logging.AddDebug();
 
 //For Entity Framework DbContext
 DbContextOptions<DataContext> dbContextOptions = new DbContextOptionsBuilder<DataContext>()

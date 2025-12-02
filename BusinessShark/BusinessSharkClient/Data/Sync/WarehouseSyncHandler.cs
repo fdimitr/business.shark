@@ -49,7 +49,6 @@ namespace BusinessSharkClient.Data.Sync
 
         public async Task<bool> PullAsync(int companyId, CancellationToken token = default)
         {
-            Thread.Sleep(15000);
             // Get lastSync from DataState
             var lastSync = await GetLastSyncAsync();
 
