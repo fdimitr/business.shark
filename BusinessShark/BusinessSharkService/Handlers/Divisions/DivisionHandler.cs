@@ -1,7 +1,5 @@
 ﻿using BusinessSharkService.DataAccess;
-using BusinessSharkService.DataAccess.Models;
 using BusinessSharkService.DataAccess.Models.Divisions;
-using BusinessSharkService.DataAccess.Models.Divisions.RawMaterialProducers;
 using BusinessSharkService.DataAccess.Models.Finance;
 using BusinessSharkService.DataAccess.Models.Items;
 using BusinessSharkService.Extensions;
@@ -11,7 +9,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BusinessSharkService.Handlers.Divisions
 {
-    public abstract class DivisionHandler<T>(IWorldContext worldContext, DataContext dbContext) where T: Division
+    public abstract class DivisionHandler<T>(IWorldContext worldContext, DataContext dbContext)
+        where T: Division
     {
         protected readonly IWorldContext WorldContext = worldContext;
         protected readonly DataContext DbContext = dbContext;
@@ -55,10 +54,10 @@ namespace BusinessSharkService.Handlers.Divisions
                     company.Balance -= amount;
 
                     // ADD TO Division Transactions
-                    var nextCalculationDate = WorldContext.CurrentDate.AddDays(1);
+                    var calculationDate = WorldContext.CurrentDate;
                     var transaction =
                         DbContext.DivisionTransactions.FirstOrDefault(dt =>
-                            dt.TransactionDate.Date == nextCalculationDate.Date);
+                            dt.TransactionDate.Date == calculationDate.Date);
 
                     if (transaction != null)
                     {
@@ -69,7 +68,7 @@ namespace BusinessSharkService.Handlers.Divisions
                         transaction = new DivisionTransaction
                         {
                             DivisionId = divisionId,
-                            TransactionDate = nextCalculationDate,
+                            TransactionDate = calculationDate,
                             BusinessFormationAmount = amount
                         };
                         DbContext.DivisionTransactions.Add(transaction);
@@ -216,8 +215,5 @@ namespace BusinessSharkService.Handlers.Divisions
 
             return division.CurrentTransactions;
         }
-
-
-
     }
 }

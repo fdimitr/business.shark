@@ -4,14 +4,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BusinessSharkService.Handlers
 {
-    public class PlayerHandler
+    public class PlayerHandler(DataContext dbContext)
     {
-        private readonly DataContext _dbContext;
-        public PlayerHandler(DataContext dbContext)
-        {
-            _dbContext = dbContext;
-        }
-
         public async Task<Player?> GetByLoginAsync(string login)
         {
             if (string.IsNullOrEmpty(login))
@@ -19,7 +13,7 @@ namespace BusinessSharkService.Handlers
                 throw new ArgumentException("Login cannot be null or empty", nameof(login));
             }
 
-            return await _dbContext.Players.AsNoTracking().FirstOrDefaultAsync(p => p.Login.ToLower() == login.ToLower());
+            return await dbContext.Players.AsNoTracking().FirstOrDefaultAsync(p => p.Login.ToLower() == login.ToLower());
         }
     }
 }

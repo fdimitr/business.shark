@@ -1,11 +1,13 @@
 ﻿using BusinessSharkService.DataAccess;
 using BusinessSharkService.DataAccess.Models.Location;
 using BusinessSharkService.Handlers.Divisions;
+using BusinessSharkService.Handlers.Interfaces;
+using BusinessSharkShared;
 using Microsoft.EntityFrameworkCore;
 
 namespace BusinessSharkService.Handlers.Location
 {
-    public class CityHandler
+    public class CityHandler : IUpdatedEntity
     {
         private readonly DataContext _dataContext;
 
@@ -24,6 +26,12 @@ namespace BusinessSharkService.Handlers.Location
         public async Task StartCalculation(CancellationToken stoppingToken, City city)
         {
             await Task.CompletedTask;
+        }
+
+        public async Task<Tuple<string, DateTime>> GetLastUpdatedDateAsync()
+        {
+            var maxDate = await _dataContext.Cities.MaxAsync(c => c.UpdatedAt);
+            return new Tuple<string, DateTime>(EntityNames.City, maxDate);
         }
     }
 }

@@ -1,10 +1,12 @@
 ﻿using BusinessSharkService.Handlers;
+using BusinessSharkService.Handlers.Interfaces;
 using BusinessSharkService.Helpers;
+using Google.Protobuf.Collections;
 using Grpc.Core;
 
 namespace BusinessSharkService.GrpcServices;
 
-public class AuthGrpcService(JwtTokenService jwt, PlayerHandler playerHandler, CompanyHandler companyHandler) : AuthService.AuthServiceBase
+public class AuthGrpcService(JwtTokenService jwt, PlayerHandler playerHandler, CompanyHandler companyHandler, IEnumerable<IUpdatedEntity> dictionaries) : AuthService.AuthServiceBase
 {
     public override async Task<AuthResponse> Login(LoginRequest request, ServerCallContext context)
     {
@@ -16,7 +18,7 @@ public class AuthGrpcService(JwtTokenService jwt, PlayerHandler playerHandler, C
                 throw new RpcException(new Status(StatusCode.Unauthenticated, "Invalid auth data structure"));
 
             var (access, refresh) = jwt.GenerateTokens(request.Username);
-            return new AuthResponse
+            var response = new AuthResponse
             {
                 AccessToken = access,
                 RefreshToken = refresh,
@@ -25,6 +27,8 @@ public class AuthGrpcService(JwtTokenService jwt, PlayerHandler playerHandler, C
                 CompanyId = company.CompanyId,
                 CompanyName = company.Name
             };
+            response.TableUpdateStatuses.AddRange(await GetTableUpdateStatuses());
+            return response;
         }
 
         throw new RpcException(new Status(StatusCode.Unauthenticated, "Invalid credentials"));
@@ -42,5 +46,23 @@ public class AuthGrpcService(JwtTokenService jwt, PlayerHandler playerHandler, C
             RefreshToken = tokens.Value.refreshToken,
             ExpiresIn = DateTime.UtcNow.AddMinutes(15).ToString("O")
         });
+    }
+
+    private async Task<RepeatedField<TableUpdateStatus>> GetTableUpdateStatuses()
+    {
+        var result = new RepeatedField<TableUpdateStatus>();
+
+        // Implementation for fetching table statuses
+        foreach (var table in dictionaries)
+        {
+            var updatedData = await table.GetLastUpdatedDateAsync();
+            result.Add(new TableUpdateStatus
+            {
+                TableName = updatedData.Item1,
+                UpdatedAt = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTime(updatedData.Item2.ToUniversalTime())
+            });
+        }
+
+        return result;
     }
 }

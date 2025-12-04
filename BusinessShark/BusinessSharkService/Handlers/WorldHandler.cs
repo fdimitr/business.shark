@@ -78,8 +78,6 @@ namespace BusinessSharkService.Handlers
         {
             try
             {
-                _worldContext.CurrentDate = _worldContext.CurrentDate.AddDays(1);
-
                 var stopwatch = new Stopwatch();
                 stopwatch.Start();
 
@@ -95,6 +93,7 @@ namespace BusinessSharkService.Handlers
                 if (!stoppingToken.IsCancellationRequested)
                 {
                     var world = await _dbContext.Worlds.FirstAsync(cancellationToken: stoppingToken);
+                    _worldContext.CurrentDate = _worldContext.CurrentDate.AddDays(1);
                     world.CurrentDate = _worldContext.CurrentDate;
 
                     await SaveCalculationData();

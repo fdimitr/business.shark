@@ -3,6 +3,7 @@ using BusinessSharkClient.Data.Repositories;
 using BusinessSharkClient.Data.Repositories.Interfaces;
 using BusinessSharkClient.Data.Sync.Interfaces;
 using BusinessSharkService;
+using BusinessSharkShared;
 using Google.Protobuf.WellKnownTypes;
 using Microsoft.Extensions.Logging;
 
@@ -14,7 +15,7 @@ namespace BusinessSharkClient.Data.Sync
         ProductCategoryService.ProductCategoryServiceClient remote,
         ILogger<ProductCategorySyncHandler> logger) : BaseSyncHandler(repoDataState), ISyncHandler<ProductCategoryEntity>
     {
-        public override string EntityName => "ProductCategory";
+        public override string EntityName => EntityNames.ProductCategory;
         public SyncPriority Priority => SyncPriority.Critical;
         public Task<bool> PushAsync(CancellationToken token = default)
         {
@@ -22,10 +23,14 @@ namespace BusinessSharkClient.Data.Sync
             return Task.FromResult(true);
         }
 
-        public async Task<bool> PullAsync(int companyId, CancellationToken token = default)
+        public async Task<bool> PullAsync(int companyId, DateTime? lastSyncFromServer, CancellationToken token = default)
         {
             // Get lastSync from DataState
             var lastSync = await GetLastSyncAsync();
+            if (lastSyncFromServer != null && lastSync != null && lastSyncFromServer <= lastSync)
+            {
+                return true;
+            }
 
             ProductCategoryResponse? pull;
             try
@@ -58,7 +63,8 @@ namespace BusinessSharkClient.Data.Sync
 
                 await repo.UpsertRangeAsync(upserts, token);
 
-                await SetLastSyncAsync(pull.UpdatedAt.ToDateTime());
+                // Add second to be sure we don't pull the same records again
+                await SetLastSyncAsync(pull.UpdatedAt.ToDateTime().AddSeconds(1));
                 return true;
             }
             catch (Exception ex)

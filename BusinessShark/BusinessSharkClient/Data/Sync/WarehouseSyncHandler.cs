@@ -17,7 +17,7 @@ namespace BusinessSharkClient.Data.Sync
         ILogger<WarehouseSyncHandler> logger) : BaseSyncHandler(repoDataState), ISyncHandler<WarehouseEntity>
     {
         public SyncPriority Priority { get; } = SyncPriority.Normal;
-        public override string EntityName => "Warehouse";
+        public override string EntityName => EntityNames.Warehouse;
 
         public async Task<bool> PushAsync(CancellationToken token = default)
         {
@@ -47,10 +47,14 @@ namespace BusinessSharkClient.Data.Sync
             return result;
         }
 
-        public async Task<bool> PullAsync(int companyId, CancellationToken token = default)
+        public async Task<bool> PullAsync(int companyId, DateTime? lastSyncFromServer, CancellationToken token = default)
         {
             // Get lastSync from DataState
             var lastSync = await GetLastSyncAsync();
+            if (lastSyncFromServer != null && lastSync != null && lastSyncFromServer <= lastSync)
+            {
+                return true;
+            }
 
             var pull = await remote.SyncAsync(new DivisionWarehouseRequest
             {
@@ -87,7 +91,9 @@ namespace BusinessSharkClient.Data.Sync
 
                 var maxUpdatedAt = pull.DivisionWarehouses.Max(x => x.UpdatedAt);
                 await repoWarehouse.UpsertRangeAsync(upserts, token);
-                await SetLastSyncAsync(maxUpdatedAt != null? maxUpdatedAt.ToDateTime() : DateTime.UtcNow);
+
+                // Add second to be sure we don't pull the same records again
+                await SetLastSyncAsync(maxUpdatedAt != null? maxUpdatedAt.ToDateTime().AddSeconds(1) : DateTime.UtcNow);
                 return true;
             }
             catch (Exception ex)

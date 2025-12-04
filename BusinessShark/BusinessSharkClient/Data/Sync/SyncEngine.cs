@@ -1,5 +1,6 @@
 ﻿using System.Threading.Channels;
 using BusinessSharkClient.Data.Sync.Interfaces;
+using BusinessSharkService;
 
 namespace BusinessSharkClient.Data.Sync
 {
@@ -34,7 +35,7 @@ namespace BusinessSharkClient.Data.Sync
                 try
                 {
                     await handler.PushAsync(token);
-                    await handler.PullAsync(companyId, token);
+                    await handler.PullAsync(companyId, null, token);
                 }
                 finally
                 {
@@ -43,13 +44,14 @@ namespace BusinessSharkClient.Data.Sync
             }
         }
 
-        public async Task StartGlobalDataSync(CancellationToken token)
+        public async Task StartGlobalDataSync(List<TableUpdateStatus> tableUpdateStatuses, CancellationToken token)
         {
             // load and sorting handlers
             foreach (var handler in handlers.Where(h => h.Priority == SyncPriority.Critical).OrderBy(h => h.Priority))
             {
                 // Critical sync usually company independent
-                await handler.PullAsync(0, token);
+                var updatedAt = tableUpdateStatuses.FirstOrDefault(tus=>tus.TableName == handler.EntityName)?.UpdatedAt.ToDateTime();
+                await handler.PullAsync(0, updatedAt, token);
             }
         }
     }

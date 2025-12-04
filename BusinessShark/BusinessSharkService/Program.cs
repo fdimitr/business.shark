@@ -91,6 +91,7 @@ builder.Services.AddGrpc(options =>
 builder.Services.AddSingleton(new JwtTokenService(builder.Configuration, jwtKey, jwtIssuer));
 builder.Services.AddSingleton<IWorldContext, WorldContext>();
 
+// Concrete handlers
 builder.Services.AddScoped<WorldHandler>();
 builder.Services.AddScoped<ProductDefinitionHandler>();
 builder.Services.AddScoped<ProductCategoryHandler>();
@@ -109,6 +110,16 @@ builder.Services.AddScoped<WarehouseProductsHandler>();
 builder.Services.AddScoped<DivisionSizeHandler>();
 builder.Services.AddScoped<ToolsHandler>();
 builder.Services.AddScoped<EmployeesHandler>();
+
+// Provide IEnumerable<IUpdatedEntity>
+builder.Services.AddScoped<IEnumerable<IUpdatedEntity>>(sp =>
+[
+    sp.GetRequiredService<CountryHandler>(),
+    sp.GetRequiredService<CityHandler>(),
+    sp.GetRequiredService<DivisionSizeHandler>(),
+    sp.GetRequiredService<ProductCategoryHandler>(),
+    sp.GetRequiredService<ProductDefinitionHandler>()
+]);
 
 builder.Services.AddHostedService<CalculationService>();
 

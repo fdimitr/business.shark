@@ -1,7 +1,8 @@
 ﻿using BusinessSharkService.DataAccess;
-using BusinessSharkService.DataAccess.Models.Divisions.RawMaterialProducers;
 using BusinessSharkService.DataAccess.Models.Location;
 using BusinessSharkService.Handlers.Divisions;
+using BusinessSharkService.Handlers.Interfaces;
+using BusinessSharkShared;
 using Microsoft.EntityFrameworkCore;
 
 namespace BusinessSharkService.Handlers.Location
@@ -11,7 +12,7 @@ namespace BusinessSharkService.Handlers.Location
         FactoryHandler factoryHandler,
         DistributionCenterHandler storageHandler,
         MineHandler mineHandler,
-        SawmillHandler sawmillHandler)
+        SawmillHandler sawmillHandler) : IUpdatedEntity
     {
 
         public async Task<List<Country>> LoadAsync(DateTime updatedAt)
@@ -79,6 +80,12 @@ namespace BusinessSharkService.Handlers.Location
                     sawmillHandler.CompleteCalculation(sawmill);
                 }
             }
+        }
+
+        public async Task<Tuple<string, DateTime>> GetLastUpdatedDateAsync()
+        {
+            var maxDate = await dataContext.Countries.MaxAsync(c => c.UpdatedAt);
+            return new Tuple<string, DateTime>(EntityNames.Country, maxDate);
         }
     }
 }
