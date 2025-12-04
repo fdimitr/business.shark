@@ -1,50 +1,63 @@
+using BusinessSharkClient.Data.Sync;
 using BusinessSharkClient.Logic;
 using BusinessSharkService;
 using Grpc.Core;
 
-namespace BusinessSharkClient.View;
+namespace BusinessSharkClient.Pages;
 
 public partial class LoginPage : ContentPage
 {
-    private AuthService.AuthServiceClient _authServiceClient;
-    private CompanyService.CompanyServiceClient _companyServiceClient;
-    private GlobalDataProvider _globalDataProvider;
+    private readonly AuthService.AuthServiceClient _authServiceClient;
+    private readonly GlobalDataProvider _globalDataProvider;
+    private readonly SyncEngine _syncEngine;
 
-    public LoginPage(AuthService.AuthServiceClient authServiceClient, GlobalDataProvider globalDataProvider, CompanyService.CompanyServiceClient companyServiceClient)
+    public LoginPage(AuthService.AuthServiceClient authServiceClient, GlobalDataProvider globalDataProvider, SyncEngine syncEngine)
 	{
 		InitializeComponent();
         _authServiceClient = authServiceClient;
         _globalDataProvider = globalDataProvider;
-        _companyServiceClient = companyServiceClient;
+        _syncEngine = syncEngine;
         Shell.SetFlyoutBehavior(this, FlyoutBehavior.Disabled);
+    }
+
+    private void OnCreateAccountClicked(object sender, EventArgs e)
+    {
+        // Goto to shell application main page
+        if (Application.Current!.Windows.Count > 0)
+        {
+            Application.Current.Windows[0].Page = new CreateAccountPage(_authServiceClient, _globalDataProvider);
+        }
     }
 
     private async void OnLoginClicked(object sender, EventArgs e)
 	{
-        ShowPopup("Authentification ....");
         try
         {
+            ShowPopup("Authentication ....");
             var loginResult = await _authServiceClient.LoginAsync(new LoginRequest
-            {
-                Username = EmailEntry.Text,
-                Password = PasswordEntry.Text
-            });
+                {
+                    Username = EmailEntry.Text,
+                    Password = PasswordEntry.Text,
+                },
+                deadline: DateTime.UtcNow.AddSeconds(5));
+
             if (string.IsNullOrEmpty(loginResult.AccessToken))
             {
                 await DisplayAlert("Error", "Invalid username or password", "OK");
-                return;
             }
             else
             {
                 await SecureStorage.Default.SetAsync("access_token", loginResult.AccessToken);
+                await SecureStorage.Default.SetAsync("refresh_token", loginResult.RefreshToken);
                 await SecureStorage.Default.SetAsync("current_user", EmailEntry.Text);
                 await SecureStorage.Default.SetAsync("player_id", loginResult.PlayerId.ToString());
+                await SecureStorage.Default.SetAsync("company_id", loginResult.CompanyId.ToString());
+                await SecureStorage.Default.SetAsync("company_name", loginResult.CompanyName);
 
                 // Load global data
                 ShowPopup("Synchronizing data ....");
-                var company = await _companyServiceClient.GetByPlayerAsync(new GetByPlayerRequest { PlayerId = loginResult.PlayerId });
-                await SecureStorage.Default.SetAsync("company_id", company.CompanyId.ToString());
-                await SecureStorage.Default.SetAsync("company_name", company.Name);
+                await _syncEngine.StartGlobalDataSync(loginResult.TableUpdateStatuses.ToList(), CancellationToken.None);
+                await _syncEngine.StartBackgroundSync(loginResult.CompanyId, CancellationToken.None);
 
                 await _globalDataProvider.LoadData();
 
@@ -59,12 +72,10 @@ public partial class LoginPage : ContentPage
         catch (RpcException rpcEx) when (rpcEx.StatusCode == StatusCode.Unavailable)
         {
             await DisplayAlert("Error", "Cannot connect to the server. Please try again later.", "OK");
-            return;
         }
         catch (Exception ex)
         {
             await DisplayAlert("Error", $"An unexpected error occurred: {ex.Message}", "OK");
-            return;
         }
         finally
         {

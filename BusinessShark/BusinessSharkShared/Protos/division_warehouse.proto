@@ -1,0 +1,57 @@
+﻿syntax = "proto3";
+
+import "google/protobuf/timestamp.proto";
+import "Common/common.proto";
+
+option csharp_namespace = "BusinessSharkService";
+
+package division_warehouse;
+
+service DivisionWarehouseService {
+  rpc Sync(DivisionWarehouseRequest) returns (DivisionWarehouseResponse);
+  rpc Update(DivisionWarehouseUpdateRequest) returns (common.UpdateSyncResponse);
+}
+
+// Sync Request & Response
+message DivisionWarehouseRequest {
+	int32 CompanyId = 1;
+	google.protobuf.Timestamp Timestamp = 2;
+}
+
+message DivisionWarehouseProductsGrpc {
+	int32 WarehouseProductId = 1;
+	int32 ProductDefinitionId = 2;
+	int32 Quantity = 3;
+	double Quality = 4;
+	double CostPrice = 5;
+	double SalesPrice = 6;
+	int32 SalesLimit = 7;
+	bool AvailableForSale = 8;
+}
+
+message DivisionWarehouseGrpc {
+	int32 DivisionWarehouseId = 1;
+	int32 DivisionId = 2;
+	double WarehouseCapacity = 3;
+	repeated DivisionWarehouseProductsGrpc Products = 4;
+	google.protobuf.Timestamp UpdatedAt = 5;
+	int32 WarehouseType = 6;
+}
+
+message DivisionWarehouseResponse {
+	repeated DivisionWarehouseGrpc DivisionWarehouses = 1;
+	google.protobuf.Timestamp UpdatedAt = 2;
+}
+
+// Update Request & Response
+message DivisionWarehouseUpdateProductsGrpc {
+	int32 WarehouseProductId = 1;
+	double SalesPrice = 6;
+	int32 SalesLimit = 7;
+	bool AvailableForSale = 8;
+}
+
+message DivisionWarehouseUpdateRequest {
+	int32 DivisionWarehouseId = 1;
+	repeated DivisionWarehouseUpdateProductsGrpc Products = 2;
+}

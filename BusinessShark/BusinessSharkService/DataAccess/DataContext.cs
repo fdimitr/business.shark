@@ -5,13 +5,15 @@ using BusinessSharkService.DataAccess.Models.Finance;
 using BusinessSharkService.DataAccess.Models.Items;
 using BusinessSharkService.DataAccess.Models.Location;
 using BusinessSharkService.DataAccess.Models.Player;
+using BusinessSharkShared;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 
 namespace BusinessSharkService.DataAccess
 {
-    public sealed class DataContext : DbContext
+    public class DataContext : DbContext
     {
+        public DbSet<DivisionSize> DivisionSizes { get; set; }
         public DbSet<Country> Countries { get; set; }
         public DbSet<City> Cities { get; set; }
         public DbSet<Division> Divisions { get; set; }
@@ -31,21 +33,34 @@ namespace BusinessSharkService.DataAccess
         public DbSet<Company> Companies { get; set; }
         public DbSet<FinancialTransaction> FinancialTransactions { get; set; }
         public DbSet<DivisionTransaction> DivisionTransactions { get; set; }
+        public DbSet<World> Worlds { get; set; }
 
         public DataContext()
         {
-            Database.Migrate();
+            // ReSharper disable once VirtualMemberCallInConstructor
+            // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
+            if (Database != null)
+            {
+                // ReSharper disable once VirtualMemberCallInConstructor
+                Database.Migrate();
+            }
         }
 
         public DataContext(DbContextOptions<DataContext> options) : base(options)
         {
-            Database.EnsureCreated();
+            // ReSharper disable once VirtualMemberCallInConstructor
+            // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
+            if (Database != null)
+            {
+                // ReSharper disable once VirtualMemberCallInConstructor
+                Database.EnsureCreated();
+            }
         }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
-            // Configure relationships and keys if needed
 
+            // Configure relationships and keys if needed
             modelBuilder.Entity<Division>().ToTable("Divisions");
             modelBuilder.Entity<Factory>().ToTable("Factories");
             modelBuilder.Entity<DistributionCenter>().ToTable("DistributionCenters");
@@ -79,13 +94,13 @@ namespace BusinessSharkService.DataAccess
                 .HasForeignKey(p => p.WarehouseId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            modelBuilder.Entity<ProductDefinition>()
-                .Property(p => p.TimeStamp)
-                .IsRowVersion()
-                .IsConcurrencyToken()
-                .HasColumnName("xmin")
-                .HasColumnType("xid")
-                .ValueGeneratedOnAddOrUpdate();
+            modelBuilder.Entity<World>()
+
+                .HasData(new World
+                {
+                    Id = 1,
+                    CurrentDate = new DateTime(1900, 1, 1, 0, 0, 0, DateTimeKind.Utc)
+                });
 
             // **************** Seeding Product Categories **************************
             modelBuilder.Entity<ProductCategory>().HasData(new ProductCategory
@@ -119,10 +134,12 @@ namespace BusinessSharkService.DataAccess
                 // добавляем данные в модель
                 foreach (var productDefinition in data)
                 {
+                    productDefinition.UpdatedAt = DateTime.UtcNow;
                     modelBuilder.Entity<ProductDefinition>().HasData(productDefinition);
 
                     foreach (var componentUnit in productDefinition.ComponentUnits)
                     {
+                        componentUnit.UpdatedAt = DateTime.UtcNow;
                         componentUnit.ProductDefinitionId = productDefinition.ProductDefinitionId;
                         // Seeding Component Units
                         modelBuilder.Entity<ComponentUnit>().HasData(componentUnit);
@@ -137,14 +154,14 @@ namespace BusinessSharkService.DataAccess
                 {
                     CountryId = 1,
                     Code = "UA",
-                    Name = "Ukraine",
+                    Name = "Ukraine"
                 });
 
                 modelBuilder.Entity<Country>().HasData(new Country
                 {
                     CountryId = 2,
                     Code = "PL",
-                    Name = "Poland",
+                    Name = "Poland"
                 });
 
                 modelBuilder.Entity<City>().HasData(new City
@@ -154,7 +171,9 @@ namespace BusinessSharkService.DataAccess
                     CountryId = 1,
                     Country = null!,
                     Population = 1500000,
-                    AverageSalary = 1300.0
+                    AverageSalary = 150.0,
+                    AverageQualification = 5.0
+
                 });
                 modelBuilder.Entity<City>().HasData(new City
                 {
@@ -163,7 +182,8 @@ namespace BusinessSharkService.DataAccess
                     CountryId = 1,
                     Country = null!,
                     Population = 3000000,
-                    AverageSalary = 1500.0
+                    AverageSalary = 160.0,
+                    AverageQualification = 6.0
                 });
                 modelBuilder.Entity<City>().HasData(new City
                 {
@@ -172,7 +192,8 @@ namespace BusinessSharkService.DataAccess
                     CountryId = 1,
                     Country = null!,
                     Population = 800000,
-                    AverageSalary = 1200.0
+                    AverageSalary = 120.0,
+                    AverageQualification = 4.5
                 });
                 modelBuilder.Entity<City>().HasData(new City
                 {
@@ -181,8 +202,72 @@ namespace BusinessSharkService.DataAccess
                     CountryId = 2,
                     Country = null!,
                     Population = 800000,
-                    AverageSalary = 2000.0
+                    AverageSalary = 200.0,
+                    AverageQualification = 6.5
                 });
+
+                modelBuilder.Entity<DivisionSize>().HasData(
+                    new DivisionSize
+                    {
+                        DivisionSizeId = 1, 
+                        DivisionTypeId = (int)DivisionType.Sawmill, 
+                        Size = 10,
+                        WarehouseVolume = 1500,
+                        ConstructionCost = 700000, 
+                        MaxEmployeesQuantity = 6, 
+                        MaxToolsQuantity = 3
+                    },
+                    new DivisionSize
+                    {
+                        DivisionSizeId = 2, 
+                        DivisionTypeId = (int)DivisionType.Sawmill, 
+                        Size = 50,
+                        WarehouseVolume = 7500,
+                        ConstructionCost = 3500000, 
+                        MaxEmployeesQuantity = 10, 
+                        MaxToolsQuantity = 5
+                    },
+                    new DivisionSize
+                    {
+                        DivisionSizeId = 3, 
+                        DivisionTypeId = (int)DivisionType.Sawmill, 
+                        Size = 100,
+                        WarehouseVolume = 15000,
+                        ConstructionCost = 7000000, 
+                        MaxEmployeesQuantity = 20, 
+                        MaxToolsQuantity = 10
+                    },
+                    new DivisionSize
+                    {
+                        DivisionSizeId = 4, 
+                        DivisionTypeId = (int)DivisionType.Sawmill, 
+                        Size = 500,
+                        WarehouseVolume = 75000,
+                        ConstructionCost = 35000000,
+                        MaxEmployeesQuantity = 100, 
+                        MaxToolsQuantity = 50
+                    },
+                    new DivisionSize
+                    {
+                        DivisionSizeId = 5, 
+                        DivisionTypeId = (int)DivisionType.Sawmill,
+                        Size = 1000,
+                        WarehouseVolume = 150000,
+                        ConstructionCost = 70000000,
+                        MaxEmployeesQuantity = 150,
+                        MaxToolsQuantity = 100
+                    },
+                    new DivisionSize
+                    {
+                        DivisionSizeId = 6,
+                        DivisionTypeId = (int)DivisionType.Sawmill,
+                        Size = 2000,
+                        WarehouseVolume = 200000,
+                        ConstructionCost = 140000000,
+                        MaxEmployeesQuantity = 200,
+                        MaxToolsQuantity = 150
+                    }
+                );
 
                 // **************** Seeding Test Data (Admin Company) from JSON ****************
                 string filePath = Path.Combine(AppContext.BaseDirectory, "DataAccess\\AdminSeeds.json");
@@ -206,18 +291,22 @@ namespace BusinessSharkService.DataAccess
                 }
                 foreach (var sawmill in sawmills)
                 {
+                    sawmill.UpdatedAt = DateTime.UtcNow;
                     modelBuilder.Entity<Sawmill>().HasData(sawmill);
                 }
                 foreach (var warehouse in warehouses)
                 {
+                    warehouse.UpdatedAt = DateTime.UtcNow;
                     modelBuilder.Entity<Warehouse>().HasData(warehouse);
                 }
                 foreach (var tool in tools)
                 {
+                    tool.UpdatedAt = DateTime.UtcNow;
                     modelBuilder.Entity<Tools>().HasData(tool);
                 }
                 foreach (var employee in employees)
                 {
+                    employee.UpdatedAt = DateTime.UtcNow;
                     modelBuilder.Entity<Employees>().HasData(employee);
                 }
                 // *****************************************************************************

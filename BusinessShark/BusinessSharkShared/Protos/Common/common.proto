@@ -1,0 +1,10 @@
+﻿syntax = "proto3";
+
+option csharp_namespace = "BusinessSharkService";
+
+package common;
+
+message UpdateSyncResponse {
+  bool Success = 1;
+  string Message = 2;
+}

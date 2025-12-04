@@ -1,8 +1,8 @@
-﻿using BusinessSharkService;
-using BusinessSharkService.DataAccess.Models;
+﻿using BusinessSharkService.DataAccess.Models;
 using BusinessSharkService.DataAccess.Models.Divisions;
 using BusinessSharkService.DataAccess.Models.Items;
 using BusinessSharkService.Handlers.Divisions;
+using BusinessSharkShared;
 
 namespace BusinessSharkTests.Handlers
 {
@@ -26,7 +26,7 @@ namespace BusinessSharkTests.Handlers
         }
 
         private Tools CreateTools(int techLevel) => new Tools { TechLevel = techLevel };
-        private Employees CreateEmployees(int techLevel) => new Employees { SkillLevel = techLevel };
+        private Employees CreateEmployees(int techLevel) => new Employees { Qualification = techLevel };
 
         [Test]
         public void CalculateProductionQuality_ReturnsZero_WhenProductDefinitionIsNull()

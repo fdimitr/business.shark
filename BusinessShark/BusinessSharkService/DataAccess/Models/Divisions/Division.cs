@@ -2,6 +2,7 @@
 using BusinessSharkService.DataAccess.Models.Items;
 using BusinessSharkService.DataAccess.Models.Location;
 using BusinessSharkService.DataAccess.Models.Player;
+using BusinessSharkShared;
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -15,7 +16,7 @@ namespace BusinessSharkService.DataAccess.Models.Divisions
 
         public int CompanyId { get; set; }
         public Company? Company { get; set; }
-
+        public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
         public int CityId { get; set; }
         public City? City { get; set; }
 
@@ -26,8 +27,8 @@ namespace BusinessSharkService.DataAccess.Models.Divisions
         [StringLength(300)] 
         public string? Description { get; set; }
 
-        [Comment("The volume capacity of the division warehouse")]
-        public int VolumeCapacity { get; set; }
+        public int DivisionSizeId { get; set; }
+        public DivisionSize? DivisionSize { get; set; }
 
         [Comment("The cost of renting this division per month. Based on the city metric and city location")]
         public double RentalCost { get; set; }

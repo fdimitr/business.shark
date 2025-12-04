@@ -1,56 +1,54 @@
 ﻿using BusinessSharkService.Handlers;
 using Google.Protobuf;
+using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using Microsoft.AspNetCore.Authorization;
 
 namespace BusinessSharkService.GrpcServices
 {
     [Authorize]
-    public class ProductDefinitionGrpcService : ProductDefinitionService.ProductDefinitionServiceBase
+    public class ProductDefinitionGrpcService(
+        ILogger<ProductDefinitionGrpcService> logger, ProductDefinitionHandler productDefinitionHandler) : ProductDefinitionService.ProductDefinitionServiceBase
     {
-        private readonly ILogger<ProductDefinitionGrpcService> _logger;
-        private readonly ProductDefinitionHandler _productDefinitionHandler;
-
-        public ProductDefinitionGrpcService(ILogger<ProductDefinitionGrpcService> logger, ProductDefinitionHandler productDefinitionHandler)
-        {
-            _logger = logger;
-            _productDefinitionHandler = productDefinitionHandler;
-        }
-
         public override async Task<ProductDefinitionResponse> Sync(ProductDefinitionRequest request, ServerCallContext context)
         {
-            var productDefinitions = await _productDefinitionHandler.PreloadProductDefinitionsAsync(request.Timestamp);
+            var productDefinitions = await productDefinitionHandler.PreloadProductDefinitionsAsync(request.Timestamp.ToDateTime());
 
             var response = new ProductDefinitionResponse();
-            response.ProductDefinitions.AddRange(productDefinitions.ConvertAll(pd => new ProductDefinitionGrpc
+            if (productDefinitions.Any())
             {
-                ProductDefinitionId = pd.ProductDefinitionId,
-                ProductCategoryId = pd.ProductCategoryId,
-                Name = pd.Name,
-                Volume = pd.Volume,
-                BaseProductionCount = pd.BaseProductionCount,
-                BaseProductionPrice = (double)pd.BaseProductionPrice,
-                TechImpactQuality = pd.TechImpactQuality,
-                ToolImpactQuality = pd.ToolImpactQuality,
-                WorkerImpactQuality = pd.WorkerImpactQuality,
-
-                TechImpactQuantity = pd.TechImpactQuantity,
-                ToolImpactQuantity = pd.ToolImpactQuantity,
-                WorkerImpactQuantity = pd.WorkerImpactQuantity,
-
-                DeliveryPrice = (double)pd.DeliveryPrice,
-                Image = ByteString.CopyFrom(GetImage(pd.ImagePath)),
-
-                ComponentUnits =
+                response.ProductDefinitions.AddRange(productDefinitions.ConvertAll(pd => new ProductDefinitionGrpc
                 {
-                    pd.ComponentUnits.ConvertAll(cu => new ComponentUnitGrpc
+                    ProductDefinitionId = pd.ProductDefinitionId,
+                    ProductCategoryId = pd.ProductCategoryId,
+                    Name = pd.Name,
+                    Volume = pd.Volume,
+                    BaseProductionCount = pd.BaseProductionCount,
+                    BaseProductionPrice = (double)pd.BaseProductionPrice,
+                    TechImpactQuality = pd.TechImpactQuality,
+                    ToolImpactQuality = pd.ToolImpactQuality,
+                    WorkerImpactQuality = pd.WorkerImpactQuality,
+
+                    TechImpactQuantity = pd.TechImpactQuantity,
+                    ToolImpactQuantity = pd.ToolImpactQuantity,
+                    WorkerImpactQuantity = pd.WorkerImpactQuantity,
+
+                    DeliveryPrice = (double)pd.DeliveryPrice,
+                    Image = ByteString.CopyFrom(GetImage(pd.ImagePath)),
+
+                    ComponentUnits =
                     {
-                        ProductionQuantity = cu.ProductionQuantity,
-                        ComponentDefinitionId = cu.ComponentDefinitionId,
-                        QualityImpact = cu.QualityImpact,
-                    })
-                },
-            }));
+                        pd.ComponentUnits.ConvertAll(cu => new ComponentUnitGrpc
+                        {
+                            ProductionQuantity = cu.ProductionQuantity,
+                            ComponentDefinitionId = cu.ComponentDefinitionId,
+                            QualityImpact = cu.QualityImpact,
+                        })
+                    },
+                }));
+
+                response.UpdatedAt = Timestamp.FromDateTime(productDefinitions.Max(p => p.UpdatedAt));
+            }
 
             return response;
         }
@@ -70,7 +68,7 @@ namespace BusinessSharkService.GrpcServices
 
                 if (!File.Exists(fullPath))
                 {
-                    _logger.LogWarning("Image file not found: {Path}", fullPath);
+                    logger.LogWarning("Image file not found: {Path}", fullPath);
                     return [];
                 }
 
@@ -78,7 +76,7 @@ namespace BusinessSharkService.GrpcServices
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to load image at path '{Path}'", path);
+                logger.LogWarning(ex, "Failed to load image at path '{Path}'", path);
                 return [];
             }
         }

@@ -1,21 +1,22 @@
+using BusinessSharkClient.Data.Entities;
 using BusinessSharkClient.Logic;
 using BusinessSharkClient.Logic.Models;
 
-namespace BusinessSharkClient.View;
+namespace BusinessSharkClient.Pages;
 
 public partial class ProductDefinitionPage : ContentPage
 {
-    public ProductDefinitionModel CurrentProduct { get; set; }
+    public ProductDefinitionEntity CurrentProduct { get; set; }
 
-    private GlobalDataProvider _globalDataProvider;
+    private readonly GlobalDataProvider _globalDataProvider;
 
-    public ProductDefinitionPage(ProductDefinitionModel product, GlobalDataProvider globalDataProvider)
+    public ProductDefinitionPage(ProductDefinitionEntity product, GlobalDataProvider globalDataProvider)
     {
         InitializeComponent();
         _globalDataProvider = globalDataProvider;
         CurrentProduct = AddDataToComponents(product, globalDataProvider);
 
-        if (CurrentProduct.ComponentUnits == null || CurrentProduct.ComponentUnits.Count == 0)
+        if (!CurrentProduct.ComponentUnits.Any())
         {
             ComponentHeader.IsVisible = false;
         }
@@ -25,18 +26,18 @@ public partial class ProductDefinitionPage : ContentPage
         this.BindingContext = CurrentProduct;
     }
 
-    public ProductDefinitionModel AddDataToComponents(ProductDefinitionModel product, GlobalDataProvider globalDataProvider)
+    public ProductDefinitionEntity AddDataToComponents(ProductDefinitionEntity product, GlobalDataProvider globalDataProvider)
     {
         foreach (var component in product.ComponentUnits)
         {
             if (string.IsNullOrEmpty(component.Name))
             {
                 var detailedComponent = globalDataProvider.ProductDefinitions
-                    .FirstOrDefault(p => p.ProductDefinitionId == component.ComponentDefinitionId);
+                    .FirstOrDefault(p => p.Id == component.Id);
                 if (detailedComponent != null)
                 {
                     component.Name = detailedComponent.Name;
-                    component.Image = detailedComponent.Image;
+                    component.Icon = detailedComponent.Icon;
                 }
             }
         }
@@ -49,10 +50,17 @@ public partial class ProductDefinitionPage : ContentPage
     /// </summary>
     private async void OnBackButtonClicked(object sender, System.EventArgs e)
     {
-        // Check if we can go back
-        if (Navigation.NavigationStack.Count > 1)
+        try
         {
-            await Navigation.PopAsync();
+            // Check if we can go back
+            if (Navigation.NavigationStack.Count > 1)
+            {
+                await Navigation.PopAsync();
+            }
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert("Error", $"An unexpected error occurred: {ex.Message}", "OK");
         }
     }
 
@@ -63,12 +71,12 @@ public partial class ProductDefinitionPage : ContentPage
     private async void OnComponentSelected(object sender, SelectionChangedEventArgs e)
     {
         // Get the selected component (which is also a Product)
-        if (e.CurrentSelection.FirstOrDefault() is ComponentUnitModel selectedComponent)
+        if (e.CurrentSelection.FirstOrDefault() is ComponentUnitEntity selectedComponent)
         {
             // Navigate to a new ProductDetailPage, passing the selected component
             // This creates the drill-down behavior you wanted
 
-            var definition = _globalDataProvider.ProductDefinitions.FirstOrDefault(p => p.ProductDefinitionId == selectedComponent.ComponentDefinitionId);
+            var definition = _globalDataProvider.ProductDefinitions.FirstOrDefault(p => p.Id == selectedComponent.ProductDefinitionId);
             if (definition != null)
             {
                 await Navigation.PushAsync(new ProductDefinitionPage(definition, _globalDataProvider));

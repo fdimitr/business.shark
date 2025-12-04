@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="BusinessSharkClient.View.ProductDefinitionPage"
-             xmlns:models="clr-namespace:BusinessSharkClient.Logic.Models"
-             x:DataType="models:ProductDefinitionModel"
+             x:Class="BusinessSharkClient.Pages.ProductDefinitionPage"
+             xmlns:entities="clr-namespace:BusinessSharkClient.Data.Entities"
+             x:DataType="entities:ProductDefinitionEntity"
              Title="Product Definition"
              Shell.NavBarIsVisible="False"
              BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Black}}">
@@ -27,7 +27,7 @@
             <Setter Property="Padding" Value="10" />
             <Setter Property="StrokeShape" Value="RoundRectangle 10" />
             <Setter Property="StrokeThickness" Value="1" />
-            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource Gray800}}" />
+            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource Gray600}}" />
             <Setter Property="Background" Value="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource Gray900}}" />
             <Setter Property="Margin" Value="0,0,0,0" />
         </Style>
@@ -112,7 +112,7 @@
                         Grid.Row="1"
                         Grid.Column="0">
                         <Image x:Name="ProductImage"
-                            Source="{Binding Image, FallbackValue='https://placehold.co/80x80/663399/FFFFFF?text=Product'}"
+                            Source="{Binding Icon, FallbackValue='https://placehold.co/80x80/663399/FFFFFF?text=Product'}"
                             Aspect="AspectFill"
                             HeightRequest="100"
                             WidthRequest="100" />
@@ -191,7 +191,7 @@
                                 SelectionChanged="OnComponentSelected"
                                 ItemsLayout="HorizontalList">
                     <CollectionView.ItemTemplate>
-                        <DataTemplate x:DataType="models:ComponentUnitModel">
+                        <DataTemplate x:DataType="entities:ComponentUnitEntity">
                             <Border HeightRequest="130" WidthRequest="100" Style="{StaticResource GroupBorder}">
                                 <VerticalStackLayout Spacing="5" HorizontalOptions="Center">
                                     <Border Stroke="{AppThemeBinding Light={StaticResource Gray300}, Dark={StaticResource Gray900}}"
@@ -202,7 +202,7 @@
                                             Padding="0"
                                             StrokeShape="RoundRectangle 8"
                                             HorizontalOptions="Center">
-                                        <Image Source="{Binding Image, FallbackValue='https://placehold.co/60x60/339966/FFFFFF?text=Comp'}"
+                                        <Image Source="{Binding Icon, FallbackValue='https://placehold.co/60x60/339966/FFFFFF?text=Comp'}"
                                                Aspect="AspectFill"
                                                HeightRequest="60"
                                                WidthRequest="60" />

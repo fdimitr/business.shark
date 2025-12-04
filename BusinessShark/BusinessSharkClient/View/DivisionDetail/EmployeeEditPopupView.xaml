@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<popup:SfPopup x:Name="SfEmployeeEditPopup"
+               xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+               xmlns:popup="clr-namespace:Syncfusion.Maui.Popup;assembly=Syncfusion.Maui.Popup"
+               xmlns:view="clr-namespace:BusinessSharkClient.View"
+               xmlns:editors="clr-namespace:Syncfusion.Maui.Inputs;assembly=Syncfusion.Maui.Inputs"
+               xmlns:buttons="clr-namespace:Syncfusion.Maui.Buttons;assembly=Syncfusion.Maui.Buttons"
+               x:Class="BusinessSharkClient.View.DivisionDetail.EmployeeEditPopupView"
+               AutoSizeMode="Height"
+               ShowCloseButton="True"
+               ShowFooter="True" >
+    <popup:SfPopup.HeaderTemplate>
+        <DataTemplate>
+            <Label Text="{Binding Path=Header, Source={x:Reference SfEmployeeEditPopup}}"
+                       x:Name="LblHeader"
+                       VerticalTextAlignment="Center" 
+                       FontSize="18" 
+                       HorizontalTextAlignment="Center"
+                       FontAttributes="Bold"/>
+        </DataTemplate>
+    </popup:SfPopup.HeaderTemplate>
+    <popup:SfPopup.FooterTemplate>
+        <DataTemplate>
+            <Grid ColumnDefinitions="*,*">
+                <Button Text="CANCEL"
+                            BackgroundColor="Transparent"
+                            TextColor="Gray"
+                            Clicked="OnCancelClicked"
+                            Grid.Column="0"/>
+
+                <Button Text="SAVE"
+                            BackgroundColor="Transparent"
+                            TextColor="#512BD4"
+                            FontAttributes="Bold"
+                            Clicked="OnSaveClicked"
+                            Grid.Column="1"/>
+            </Grid>
+        </DataTemplate>
+    </popup:SfPopup.FooterTemplate>
+    <popup:SfPopup.PopupStyle>
+        <popup:PopupStyle CornerRadius="10"/>
+    </popup:SfPopup.PopupStyle>
+    <popup:SfPopup.ContentTemplate>
+        <DataTemplate>
+            <VerticalStackLayout BackgroundColor="White"
+                                     Margin="10,0,10,0"
+                                     Padding="10">
+                <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="2*,*">
+                    <Label Text="Employee Quantity"  FontAttributes="Bold"/>
+                    <Label Grid.Column="1"
+                           HorizontalTextAlignment="End"
+                           VerticalOptions="Center"
+                           Text="{Binding Path=CurrentEmployeeQuantity, Source={x:Reference SfEmployeeEditPopup}, StringFormat='Current: {0}'}">
+                    </Label>
+                    <editors:SfNumericEntry Value="{Binding Path=EmployeesQuantity, Source={x:Reference SfEmployeeEditPopup}}"
+                                            Grid.Row="1"
+                                            Grid.Column="0"
+                                            HorizontalOptions="Center"
+                                            VerticalOptions="Center"
+                                            IsEditable="true"
+                                            Minimum="0"
+                                            Maximum="{Binding Path=MaxEmployeeQuantity, Source={x:Reference SfEmployeeEditPopup}}"
+                                            FontSize="16"
+                                            CustomFormat="N0"
+                                            MaximumNumberDecimalDigits="0"
+                                            ShowClearButton="False"
+                                            ValueChangeMode="OnKeyFocus"
+                                            UpDownPlacementMode="Inline"
+                                            ValueChanged="Quantity_OnValueChanged"
+                                            AllowNull="False"/>
+                    <Label Grid.Row="1"
+                           Grid.Column="1"
+                           HorizontalTextAlignment="End"
+                           VerticalOptions="Center"
+                           Text="{Binding Path=MaxEmployeeQuantity, Source={x:Reference SfEmployeeEditPopup}, StringFormat='Max: {0}'}">
+                    </Label>
+                </Grid>
+                <Label Text="Salary per employee" Padding="0,15,0,0"  FontAttributes="Bold"/>
+                <Grid ColumnDefinitions="2*,*">
+                    <editors:SfNumericEntry Value="{Binding Path=EmployeeSalary, Source={x:Reference SfEmployeeEditPopup}}"
+                                            Grid.Column="0"
+                                            HorizontalOptions="Center"
+                                            VerticalOptions="Center"
+                                            IsEditable="true"
+                                            Minimum="0"
+                                            Maximum="100000"
+                                            FontSize="16"
+                                            CustomFormat="C0"
+                                            MaximumNumberDecimalDigits="0"
+                                            ShowClearButton="False"
+                                            ValueChangeMode="OnKeyFocus"
+                                            UpDownPlacementMode="Inline"
+                                            ValueChanged="Salary_OnValueChanged"
+                                            AllowNull="False"/>
+                    <Label Grid.Column="1"
+                           HorizontalTextAlignment="End"
+                           VerticalOptions="Center"
+                           Text="{Binding Path=CityEmployeeSalary, Source={x:Reference SfEmployeeEditPopup}, StringFormat='City average: {0:C0}'}">
+                    </Label>
+                </Grid>
+                <Grid ColumnDefinitions="2*,*">
+                    <Label Text="{Binding Path=EmployeeQualification, Source={x:Reference SfEmployeeEditPopup}, StringFormat='Qualification: {0:N2}'}"
+                           Padding="0,15,0,0"/>
+                    <Label Text="{Binding Path=CurrentEmployeeQualification, Source={x:Reference SfEmployeeEditPopup}, StringFormat='Current: {0:N2}'}"
+                           Grid.Column="1"
+                           HorizontalTextAlignment="End"
+                           Padding="0,15,0,0"/>
+
+                </Grid>
+                <Label Text="{Binding Path=CityEmployeeQualification, Source={x:Reference SfEmployeeEditPopup}, StringFormat='Average qualification in the city: {0:N2}'}"
+                       Margin="0,0,0,15"/>
+
+                <BoxView HeightRequest="1" BackgroundColor="#AAA"/>
+                <Grid ColumnDefinitions="2*,*">
+                    <Label Text="Training in days" 
+                           Margin="0,15,0,0"
+                           VerticalTextAlignment="Center"
+                           FontAttributes="Bold"/>
+                    <buttons:SfButton Text="Stop training"
+                                      HeightRequest="30"
+                                      Margin="0,15,35,0"
+                                      Grid.Column="1"
+                                      TextColor="Black"
+                                      HorizontalOptions="Center"
+                                      HorizontalTextAlignment="Center"
+                                      VerticalTextAlignment="Center"
+                                      VerticalOptions="Center"
+                                      Stroke="Gray"
+                                      StrokeThickness="2"
+                                      Background="{StaticResource Gray50}"
+                                      Clicked="StopTraining_OnClicked"/>
+                </Grid>
+                <buttons:SfRadioGroup Orientation="Horizontal">
+                    <buttons:SfRadioButton IsChecked="{Binding Path=IsCheckTraining1Day, Source={x:Reference SfEmployeeEditPopup}}"
+                                           Text="1" StateChanged="Training_StateChanged"/>
+                    <buttons:SfRadioButton IsChecked="{Binding Path=IsCheckTraining2Days, Source={x:Reference SfEmployeeEditPopup}}"
+                                           Text="2" StateChanged="Training_StateChanged"/>
+                    <buttons:SfRadioButton IsChecked="{Binding Path=IsCheckTraining3Days, Source={x:Reference SfEmployeeEditPopup}}"
+                                           Text="3" StateChanged="Training_StateChanged"/>
+                    <buttons:SfRadioButton IsChecked="{Binding Path=IsCheckTraining4Days, Source={x:Reference SfEmployeeEditPopup}}"
+                                           Text="4" StateChanged="Training_StateChanged"/>
+                    <buttons:SfRadioButton IsChecked="{Binding Path=IsCheckTraining5Days, Source={x:Reference SfEmployeeEditPopup}}"
+                                           Text="5" StateChanged="Training_StateChanged"/>
+                </buttons:SfRadioGroup>
+                <Label Text="{Binding Path=TargetQualification, Source={x:Reference SfEmployeeEditPopup}, StringFormat='Qualification after training: {0:N2}'}"
+                       Padding="0,5,0,0"/>
+                <Label Text="{Binding Path=TrainingCostPerDay, Source={x:Reference SfEmployeeEditPopup}, StringFormat='Cost of training per day: {0:N2}'}"
+                       Padding="0,5,0,0"/>
+                <Label Text="{Binding Path=FullTrainingCost, Source={x:Reference SfEmployeeEditPopup}, StringFormat='Full the training cost: {0:N2}'}"
+                       Padding="0,5,0,0"/>
+
+            </VerticalStackLayout>
+        </DataTemplate>
+    </popup:SfPopup.ContentTemplate>
+    <view:ConfirmationPopup x:Name="DivisionConfirmationPopup"></view:ConfirmationPopup>
+</popup:SfPopup>

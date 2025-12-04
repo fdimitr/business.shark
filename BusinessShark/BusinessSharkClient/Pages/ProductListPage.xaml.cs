@@ -1,12 +1,13 @@
+using BusinessSharkClient.Data.Entities;
 using BusinessSharkClient.Logic;
 using BusinessSharkClient.Logic.Models;
 
 
-namespace BusinessSharkClient.View;
+namespace BusinessSharkClient.Pages;
 
 public partial class ProductListPage : ContentPage
 {
-    private GlobalDataProvider _globalDataProvider;
+    private readonly GlobalDataProvider _globalDataProvider;
 
     public ProductListPage(GlobalDataProvider globalDataProvider)
     {
@@ -24,13 +25,14 @@ public partial class ProductListPage : ContentPage
 
             foreach (var category in dataSource)
             {
-                var categoryName = _globalDataProvider.ProductCategories.FirstOrDefault(c => c.ProductCategoryId == category.Key)?.Name ?? "Uncategorized";
+                var categoryName = _globalDataProvider.ProductCategories.FirstOrDefault(c => c.Id == category.Key)?.Name ?? "Uncategorized";
                 var categoryTable = CreateCategoryTable(categoryName, category.Value);
                 MainContainer.Children.Add(categoryTable);
             }
         }
     }
-    private IView CreateCategoryTable(string categoryName, List<ProductDefinitionModel> productDefinitions)
+
+    private IView CreateCategoryTable(string categoryName, List<ProductDefinitionEntity> productDefinitions)
     {
         var container = new VerticalStackLayout
         {
@@ -95,16 +97,16 @@ public partial class ProductListPage : ContentPage
 
                 var image = new Image
                 {
-                    Source = product.Image,
-                    HeightRequest = 40,
-                    WidthRequest = 40,
+                    Source = product.Icon,
+                    HeightRequest = 60,
+                    WidthRequest = 60,
                     Aspect = Aspect.AspectFit
                 };
 
                 var name = new Label
                 {
                     Text = product.Name,
-                    FontSize = 14,
+                    FontSize = 16,
                     HorizontalOptions = LayoutOptions.Center
                 };
 
@@ -135,7 +137,7 @@ public partial class ProductListPage : ContentPage
         return container;
     }
 
-    private async void OnProductClicked(ProductDefinitionModel product)
+    private async void OnProductClicked(ProductDefinitionEntity product)
     {
          await Navigation.PushAsync(new ProductDefinitionPage(product, _globalDataProvider));
     }

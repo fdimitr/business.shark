@@ -1,5 +1,7 @@
 ﻿syntax = "proto3";
 
+import "google/protobuf/timestamp.proto";
+
 option csharp_namespace = "BusinessSharkService";
 
 package auth;
@@ -7,10 +9,6 @@ package auth;
 service AuthService {
   rpc Login(LoginRequest) returns (AuthResponse);
   rpc RefreshToken(RefreshRequest) returns (AuthResponse);
-}
-
-service DataService {
-  rpc GetSecretData(Empty) returns (DataResponse);
 }
 
 message LoginRequest {
@@ -22,16 +20,17 @@ message RefreshRequest {
   string refresh_token = 1;
 }
 
+message TableUpdateStatus {
+  string TableName = 1;
+  google.protobuf.Timestamp UpdatedAt = 2;
+}
+
 message AuthResponse {
   string access_token = 1;
   string refresh_token = 2;
   string expires_in = 3;
   int32  playerId = 4;
   int32  companyId = 5;
-}
-
-message Empty {}
-
-message DataResponse {
-  string message = 1;
+  string companyName = 6;
+  repeated TableUpdateStatus TableUpdateStatuses = 7;
 }

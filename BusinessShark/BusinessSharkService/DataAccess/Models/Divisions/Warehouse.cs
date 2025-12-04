@@ -11,6 +11,7 @@ namespace BusinessSharkService.DataAccess.Models.Divisions
         public int DivisionId { get; set; }
         public Division? Division { get; set; }
         public int Type { get; set; }
+        public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
         public List<WarehouseProduct>? Products { get; set; } = new();
     }
 }

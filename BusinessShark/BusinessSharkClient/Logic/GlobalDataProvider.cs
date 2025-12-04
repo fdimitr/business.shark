@@ -1,79 +1,35 @@
-﻿using BusinessSharkClient.Logic.Models;
-using BusinessSharkService;
+﻿using BusinessSharkClient.Data.Entities;
+using BusinessSharkClient.Data.Repositories.Interfaces;
 
 namespace BusinessSharkClient.Logic
 {
-    public class GlobalDataProvider
+    public class GlobalDataProvider(
+        ILocalRepository<ProductDefinitionEntity> pDRepo, 
+        ILocalRepository<ComponentUnitEntity> cRepo, 
+        ILocalRepository<ProductCategoryEntity> pCRepo,
+        ILocalRepository<CityEntity> cityRepo)
     {
-        public List<ProductDefinitionModel> ProductDefinitions { get; set; } = new List<ProductDefinitionModel>();
-        public List<ProductCategoryModel> ProductCategories { get; set; } = new List<ProductCategoryModel>();
-
-        private ProductDefinitionService.ProductDefinitionServiceClient _productDefinitionClient;
-        private ProductCategoryService.ProductCategoryServiceClient _productCategoryClient;
-
-        public GlobalDataProvider(ProductDefinitionService.ProductDefinitionServiceClient productDefinitionClient,
-            ProductCategoryService.ProductCategoryServiceClient productCategoryClient)
-        {
-            _productDefinitionClient = productDefinitionClient;
-            _productCategoryClient = productCategoryClient;
-        }
+        public List<ProductDefinitionEntity> ProductDefinitions { get; set; } = new();
+        public List<ProductCategoryEntity> ProductCategories { get; set; } = new();
+        public List<CityEntity> Cities { get; set; } = new();
 
         public async Task LoadData()
         {
             // Product Category
-            var responseCategory = await _productCategoryClient.LoadAsync(new Google.Protobuf.WellKnownTypes.Empty());
-            if (responseCategory == null) return;
-
-            ProductCategories.Clear();
-            foreach (var catGrpc in responseCategory.ProductCategories)
-            {
-                var catModel = new ProductCategoryModel
-                {
-                    ProductCategoryId = catGrpc.ProductCategoryId,
-                    Name = catGrpc.Name,
-                    SortOrder = catGrpc.SortOrder
-                };
-                ProductCategories.Add(catModel);
-            }
+            ProductCategories = await pCRepo.GetAllAsync();
 
             // Product Definition
-            var responseDefinition = await _productDefinitionClient.SyncAsync(new ProductDefinitionRequest { Timestamp = 0 });
-            if (responseDefinition == null) return;
+            ProductDefinitions = await pDRepo.GetAllAsync();
 
-            ProductDefinitions.Clear();
-            foreach (var defGrpc in responseDefinition.ProductDefinitions)
+            var components = await cRepo.GetAllAsync();
+
+            foreach (var def in ProductDefinitions)
             {
-                var defModel = new ProductDefinitionModel
-                {
-                    ProductDefinitionId = defGrpc.ProductDefinitionId,
-                    ProductCategoryId = defGrpc.ProductCategoryId,
-                    Name = defGrpc.Name,
-
-                    BaseProductionCount = defGrpc.BaseProductionCount,
-                    DeliveryPrice = (decimal)defGrpc.DeliveryPrice,
-                    Volume = defGrpc.Volume,
-
-                    TechImpactQuality = defGrpc.TechImpactQuality,
-                    ToolImpactQuality = defGrpc.ToolImpactQuality,
-                    WorkerImpactQuality = defGrpc.WorkerImpactQuality,
-                    TechImpactQuantity = defGrpc.TechImpactQuantity,
-
-                    ToolImpactQuantity = defGrpc.ToolImpactQuantity,
-                    WorkerImpactQuantity = defGrpc.WorkerImpactQuantity,
-                    Image = ImageSource.FromStream(() => new MemoryStream(defGrpc.Image.ToByteArray())),
-                    ComponentUnits = defGrpc.ComponentUnits.Select(cuGrpc => new ComponentUnitModel
-                    {
-                        ProductDefinitionId = defGrpc.ProductDefinitionId,
-                        ComponentDefinitionId = cuGrpc.ComponentDefinitionId,
-                        ProductionQuantity = cuGrpc.ProductionQuantity,
-                        QualityImpact = cuGrpc.QualityImpact
-                    }).ToList()
-                };
-
-                ProductDefinitions.Add(defModel);
-
-
+                def.ComponentUnits = components.Where(c => c.ProductDefinitionId == def.Id).ToList();
             }
+
+            // Cities
+            Cities = await cityRepo.GetAllAsync();
         }
     }
 }

@@ -12,7 +12,14 @@ namespace BusinessSharkService.DataAccess.Models.Location
         [Required]
         [StringLength(30)]
         public required string Name { get; set; }
+
+        [Required]
+        [StringLength(2)]
         public required string Code { get; set; }
+
+        [Required]
+        public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+
         public List<City> Cities { get; set; } = new();
     }
 }

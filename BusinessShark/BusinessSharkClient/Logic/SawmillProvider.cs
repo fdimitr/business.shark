@@ -1,47 +1,43 @@
-﻿using BusinessSharkClient.Logic.Models;
-using BusinessSharkClient.Logic.ViewModels;
-using BusinessSharkService;
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
+using BusinessSharkClient.Data.Entities;
+using BusinessSharkClient.Data.Repositories.Interfaces;
+using BusinessSharkClient.Logic.Models;
+using BusinessSharkShared;
+using Microsoft.EntityFrameworkCore;
 
 namespace BusinessSharkClient.Logic
 {
-    public class SawmillProvider
+    public class SawmillProvider(
+        ILocalRepository<DivisionEntity> repo,
+        ILocalRepository<DivisionSizeEntity> repoSize,
+        GlobalDataProvider globalDataProvider)
     {
-
-        private SawmillService.SawmillServiceClient _sawmillClient;
-        private GlobalDataProvider _globalDataProvider;
-
-        public SawmillProvider(SawmillService.SawmillServiceClient sawmillClient, GlobalDataProvider globalDataProvider)
+        public async Task<ObservableCollection<SawmillListGroup>> LoadList()
         {
-            _sawmillClient = sawmillClient;
-            _globalDataProvider = globalDataProvider;
-        }
-
-        public async Task<ObservableCollection<SawmillListGroup>> LoadList(int companyId)
-        {
-            var response = await _sawmillClient.LoadListAsync(new SawmillListRequest { CompanyId = companyId });
-            if (response?.Sawmills == null || response.Sawmills.Count == 0)
+            var sizes = await repoSize.GetAllAsync();
+            var divisions = await repo.Query().Where(d=>d.DivisionType == DivisionType.Sawmill).ToListAsync();
+            if (!divisions.Any())
                 return new ObservableCollection<SawmillListGroup>();
 
             // Cache product definitions for fast lookup
-            var productLookup = _globalDataProvider.ProductDefinitions
-                .ToDictionary(p => p.ProductDefinitionId);
+            var productLookup = globalDataProvider.ProductDefinitions
+                .ToDictionary(p => p.Id);
 
-            var grouped = response.Sawmills
-                .GroupBy(s => new { s.City, s.CountryCode })
+            var grouped = divisions
+                .GroupBy(sw => new { sw.City, sw.CountryCode })
                 .Select(group =>
                 {
-                    var sawmills = group.Select(s =>
+                    var sawmills = group.Select(de =>
                     {
-                        productLookup.TryGetValue(s.ProductDefinitionId, out var productDef);
+                        productLookup.TryGetValue(de.ProductDefinitionId, out var productDef);
 
                         return new SawmillListModel
                         {
-                            Id = s.DivisionId,
-                            Name = s.Name,
+                            Id = de.Id,
+                            Name = de.Name,
                             ProductName = productDef?.Name ?? "Unknown",
-                            ProductIcon = productDef?.Image ?? string.Empty,
-                            Volume = $"{s.VolumeCapacity}m³"
+                            ProductIcon = productDef?.Icon,
+                            DivisionSize = $"{sizes.First(sz => sz.Id == de.DivisionSizeId).Size} hectares"
                         };
                     });
 
@@ -56,11 +52,22 @@ namespace BusinessSharkClient.Logic
 
         }
 
-        public async Task<SawmillResponse> LoadDetail(int divisionId)
+        public async Task<DivisionEntity> LoadDetail(int divisionId)
         {
-            var response = await _sawmillClient.LoadDetailAsync(new SawmillRequest { DivisionId = divisionId });
+            var response = await repo.GetByIdAsync(divisionId);
             if (response == null) throw new Exception($"Sawmill wasn't found by id = {divisionId}");
             return response;
+        }
+
+        public async Task<bool> UpdateDivisionAsync(int divisionId, string name, int divisionSizeId)
+        {
+            var division = await repo.GetByIdAsync(divisionId);
+            if (division == null) return false;
+
+            division.Name = name;
+            division.DivisionSizeId = divisionSizeId;
+            await repo.UpsertAsync(division, CancellationToken.None);
+            return true;
         }
     }
 }

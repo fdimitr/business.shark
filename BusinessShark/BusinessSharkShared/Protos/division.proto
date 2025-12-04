@@ -1,0 +1,52 @@
+﻿syntax = "proto3";
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+import "Common/common.proto";
+
+option csharp_namespace = "BusinessSharkService";
+
+package division;
+
+service DivisionService {
+  rpc Sync(DivisionSyncRequest) returns (DivisionSyncResponse);
+  rpc Update(DivisionUpdateRequest) returns (common.UpdateSyncResponse);
+}
+
+// Sync
+message DivisionSyncRequest {
+  int32 CompanyId = 1;
+  google.protobuf.Timestamp Timestamp = 2;
+}
+
+message DivisionSyncResponse {
+  repeated DivisionsGrpc Divisions = 1;
+  	google.protobuf.Timestamp UpdatedAt = 2;
+}
+
+message DivisionsGrpc {
+  int32 DivisionId = 1;
+  int32 CompanyId = 2;
+  int32 DivisionSizeId = 3;
+  int32 Type = 4;
+  string CountryCode = 5;
+  string City = 6;
+  string Name = 7;
+  google.protobuf.StringValue Description = 8;
+  int32 ProductDefinitionId = 9;
+  double ResourceDepositQuality = 10;
+  double RawMaterialReserves = 11;
+  double TechLevel = 12;
+  double PlantingCosts = 13;
+  double RentalCost = 14;
+  double QuantityBonus = 15;
+  double QualityBonus = 16  ;
+}
+
+// Update
+message DivisionUpdateRequest {
+  int32 DivisionId = 1;
+  int32 DivisionSizeId = 2;
+  string Name = 3;
+  google.protobuf.StringValue Description = 4;
+}

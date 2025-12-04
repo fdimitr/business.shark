@@ -1,21 +1,27 @@
 ﻿using BusinessSharkService.DataAccess;
 using BusinessSharkService.DataAccess.Models.Items;
+using BusinessSharkService.Handlers.Interfaces;
+using BusinessSharkShared;
 using Microsoft.EntityFrameworkCore;
 
 namespace BusinessSharkService.Handlers
 {
-    public class ProductDefinitionHandler
+    public class ProductDefinitionHandler(DataContext dbContext) : IUpdatedEntity
     {
-        private  readonly DataContext _dbContext;
-        public ProductDefinitionHandler(DataContext dbContext)
+        public async Task<List<ProductDefinition>> PreloadProductDefinitionsAsync(DateTime updatedAt)
         {
-            _dbContext = dbContext;
+            var productDefinitions = await dbContext.ProductDefinitions
+                .Where(pd => pd.UpdatedAt > updatedAt)
+                .Include(p=>p.ComponentUnits)
+                .AsNoTracking()
+                .ToListAsync();
+            return productDefinitions;
         }
 
-        public async Task<List<ProductDefinition>> PreloadProductDefinitionsAsync(uint timeStamp)
+        public async Task<Tuple<string, DateTime>> GetLastUpdatedDateAsync()
         {
-            var productDefinitions = await _dbContext.ProductDefinitions.Include(p=>p.ComponentUnits).ToListAsync();
-            return productDefinitions.Where(pd => pd.TimeStamp > timeStamp).ToList();
+            var lastUpdated = await dbContext.ProductDefinitions.MaxAsync(pd => pd.UpdatedAt);
+            return new Tuple<string, DateTime>(EntityNames.ProductDefinition, lastUpdated);
         }
     }
 }

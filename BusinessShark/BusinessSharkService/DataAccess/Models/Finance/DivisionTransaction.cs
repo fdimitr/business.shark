@@ -1,5 +1,6 @@
-﻿using BusinessSharkService.DataAccess.Models.Divisions;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
+using BusinessSharkService.DataAccess.Models.Divisions;
+using Microsoft.EntityFrameworkCore;
 
 namespace BusinessSharkService.DataAccess.Models.Finance
 {
@@ -23,11 +24,15 @@ namespace BusinessSharkService.DataAccess.Models.Finance
         public double CustomAmount { get; set; }
         public double AdvertisingCostsAmount { get; set; }
 
-        // Сost of Replenishment of Raw Materials
-        public double ReplenishmentAmount { get; set; }
+        [Comment("Amount of BusinessFormation like division creation, resizing, deletion. Immediately affects balance")]
+        public double BusinessFormationAmount { get; set; }
+
+        [Comment("Cost of replenishing raw materials. Immediately affects balance")]
+        public double ReplenishmentOfStocksAmount { get; set; }
 
         // Production statistics
         public int QuantityProduced { get; set; }
         public double QualityProduced { get; set; }
+        public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
     }
 }

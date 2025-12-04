@@ -1,11 +1,11 @@
-﻿using BusinessSharkService;
-using BusinessSharkService.DataAccess.Models;
+﻿using BusinessSharkService.DataAccess.Models;
 using BusinessSharkService.DataAccess.Models.Divisions;
 using BusinessSharkService.DataAccess.Models.Items;
 using BusinessSharkService.DataAccess.Models.Location;
 using BusinessSharkService.Extensions;
 using BusinessSharkService.Handlers.Context;
 using BusinessSharkService.Handlers.Divisions;
+using BusinessSharkShared;
 using System.Collections.Frozen;
 
 namespace BusinessSharkTests.Handlers
@@ -112,7 +112,7 @@ namespace BusinessSharkTests.Handlers
             };
             _toDivision.DeliveryRoutes.Add(route);
 
-            DistributionCenterHandler storageHandler = new DistributionCenterHandler(_worldContext);
+            DistributionCenterHandler storageHandler = new DistributionCenterHandler(_worldContext, null!);
 
             // Act
             storageHandler.StartTransferItems(_toDivision);
@@ -139,7 +139,7 @@ namespace BusinessSharkTests.Handlers
             };
             _toDivision.DeliveryRoutes.Add(route);
 
-            DistributionCenterHandler storageHandler = new DistributionCenterHandler(_worldContext);
+            DistributionCenterHandler storageHandler = new DistributionCenterHandler(_worldContext, null!);
 
             // Act
             storageHandler.StartTransferItems(_toDivision);
@@ -166,7 +166,7 @@ namespace BusinessSharkTests.Handlers
             };
             _toDivision.DeliveryRoutes.Add(route);
 
-            DistributionCenterHandler storageHandler = new DistributionCenterHandler(_worldContext);
+            DistributionCenterHandler storageHandler = new DistributionCenterHandler(_worldContext, null!);
             storageHandler.StartTransferItems(_toDivision);
 
             _toDivision.WarehouseProductInput.TryGetItem((int)ProductType.Wood, out var targetItem);

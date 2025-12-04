@@ -19,6 +19,8 @@ namespace BusinessSharkService.DataAccess.Models.Location
         [StringLength(30)]
         public required string Name { get; set; }
 
+        [Required] public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+
         [Comment("The happiness level")]
         public int Happiness { get; set; } = 0;
 
@@ -28,6 +30,7 @@ namespace BusinessSharkService.DataAccess.Models.Location
         public int Population { get; set; } = 0;
 
         public double AverageSalary { get; set; } = 0;
+        public double AverageQualification { get; set; } = 0;
 
         [Comment("Base Land price in the city")]
         public int BaseLandPrice { get; set; } = 0;

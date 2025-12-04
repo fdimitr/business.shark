@@ -1,0 +1,30 @@
+﻿syntax = "proto3";
+
+import "google/protobuf/timestamp.proto";
+
+option csharp_namespace = "BusinessSharkService";
+
+package division_size;
+
+service DivisionSizeService {
+  rpc Sync(DivisionSizeRequest) returns (DivisionSizeResponse);
+}
+
+message DivisionSizeRequest {
+  google.protobuf.Timestamp Timestamp = 1;
+}
+
+message DivisionSizeGrpc {
+	int32 DivisionSizeId = 1;
+	int32 DivisionTypeId = 2;
+	int32 Size = 3;
+	double ConstructionCost = 4;
+	int32 MaxEmployees = 5;
+	int32 MaxTools = 6;
+	int32 WarehouseVolume = 7;
+}
+
+message DivisionSizeResponse {
+	repeated DivisionSizeGrpc Sizes = 1;
+	google.protobuf.Timestamp UpdatedAt = 2;
+}

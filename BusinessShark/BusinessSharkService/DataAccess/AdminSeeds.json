@@ -12,7 +12,7 @@
       "CompanyId": 1,
       "PlayerId": 1,
       "Name": "Admin Enterprise",
-      "Balance": "1000000.0"
+      "Balance": "4000000.0"
     }
   ],
   "Sawmills": [
@@ -25,7 +25,7 @@
       "RawMaterialReserves": "500000000",
       "ProductDefinitionId": "1",
       "ResourceDepositQuality": "1",
-      "VolumeCapacity": "1000",
+      "DivisionSizeId": "1",
       "Description": "This is an example of a large note, which I hope will be displayed correctly without any problem",
       "RentalCost": "400"
     },
@@ -38,7 +38,7 @@
       "RawMaterialReserves": "450000000",
       "ProductDefinitionId": "1",
       "ResourceDepositQuality": "2",
-      "VolumeCapacity": "600",
+      "DivisionSizeId": "1",
       "RentalCost": "800"
     }
   ],
@@ -72,16 +72,20 @@
     {
       "ToolsId": "1",
       "DivisionId": "1",
-      "TechLevel": "2",
-      "Deprecation": "150",
-      "TotalQuantity": "5"
+      "TechLevel": "15",
+      "TotalQuantity": "5",
+      "MaxQuantity": "10",
+      "WearCoefficient": "0.0",
+      "WarrantyDays":  "5"
     },
     {
       "ToolsId": "2",
       "DivisionId": "2",
-      "TechLevel": "2",
-      "Deprecation": "100",
-      "TotalQuantity": "3"
+      "TechLevel": "5",
+      "TotalQuantity": "3",
+      "MaxQuantity": "10",
+      "WearCoefficient": "0.0",
+      "WarrantyDays": "7"
     }
   ],
   "Employees": [
@@ -89,6 +93,7 @@
       "EmployeesId": "1",
       "DivisionId": "1",
       "SkillLevel": "3",
+      "Qualification": "3",
       "SalaryPerEmployee": "150",
       "TotalQuantity": "5"
     },
@@ -96,6 +101,7 @@
       "EmployeesId": "2",
       "DivisionId": "2",
       "SkillLevel": "4",
+      "Qualification": "4",
       "SalaryPerEmployee": "400",
       "TotalQuantity": "3"
     }
